@@ -5,7 +5,8 @@ Build guide for a minimalist, fixed-height (6.5") laptop desk platform. The stan
 **Guide:** open `index.html` in a browser.
 
 - Laser-cut parts list (18 wood parts)
-- 3D-print parts list with filament and settings (TPU 95A, optional PLA phone stand)
+- 3D-print parts list with filament and settings (TPU 95A)
+- Downloads: LightBurn-ready laser files (`files/*.svg`, `.dxf`) and TPU STLs
 - Hardware checklist and step-by-step assembly
 
 The model was designed in Onshape as a single custom feature, so every part's size stays in sync.

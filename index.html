@@ -57,7 +57,7 @@
   td.qty { font-variant-numeric: tabular-nums; font-weight: 700; width: 56px; }
   td.dim { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
   .tag { white-space: nowrap; display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; color: #fff; }
-  .tag.tpu { background: var(--tpu); } .tag.pla { background: var(--pla); } .tag.wood { background: var(--wood2); }
+  .tag.tpu { background: var(--tpu); } .tag.wood { background: var(--wood2); }
   .tablewrap { overflow-x: auto; border-radius: var(--radius); }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
@@ -73,6 +73,10 @@
   label.check input { margin-top: 5px; accent-color: var(--tpu); width: 16px; height: 16px; flex: none; }
   .done { text-decoration: line-through; color: var(--muted); }
   a { color: inherit; }
+  ul.dl { list-style: none; padding: 0; margin: 10px 0 0; }
+  ul.dl li { margin: 8px 0; }
+  ul.dl a { font-weight: 600; }
+  ul.dl li.alt { font-size: 14px; color: var(--muted); }
   footer { padding: 60px 0 40px; color: var(--muted); font-size: 14px; }
   @media (max-width: 720px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -143,7 +147,8 @@
   <a href="#settings">Print settings</a>
   <a href="#hardware">Hardware</a>
   <a href="#assembly">Assembly</a>
-  <a href="#files">Files</a>
+  <a href="#downloads">Downloads</a>
+  <a href="#files">Onshape</a>
 </div></nav>
 
 <main class="wrap">
@@ -173,9 +178,8 @@
   <div class="tablewrap"><table>
     <thead><tr><th>Qty</th><th>Part</th><th>Filament</th><th>Size (mm)</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td class="qty">4</td><td><b>Edge bumper</b> (quarters 1–4)</td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">≈193 × 120 × 11</td><td>Slides onto the plate edge; together they wrap the whole top. Each quarter fits a 220 mm bed.</td></tr>
+      <tr><td class="qty">2 + 2</td><td><b>Edge bumper</b> (normal + mirrored)</td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">193 × 120 × 11</td><td>Slides onto the plate edge; the 4 quarters wrap the whole top. Print 2 of each file. Fits a 220 mm bed.</td></tr>
       <tr><td class="qty">4</td><td><b>Leg foot</b></td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">18 × 50 × 15</td><td>Sock that pushes over the bottom of each leg. Grips the desk.</td></tr>
-      <tr><td class="qty">1</td><td><b>Phone stand</b> (optional)</td><td><span class="tag pla">PLA</span></td><td class="dim">—</td><td>Print-in-place, folds flat. See <a href="#files">Files</a>.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -202,16 +206,12 @@
       </ul>
     </div>
     <div class="card">
-      <h3><span class="tag pla">PLA</span>&nbsp; phone stand</h3>
-      <div class="kv">
-        <div>Nozzle / bed</div><div>200–215 °C / 60 °C</div>
-        <div>Speed</div><div>Normal profile</div>
-        <div>Layer height</div><div>0.2 mm</div>
-        <div>Infill</div><div>15%</div>
-        <div>Supports</div><div>None (print-in-place)</div>
-      </div>
+      <h3>Printing tips</h3>
       <ul>
-        <li>Snap the hinge free gently after printing.</li>
+        <li>Load the STLs from <a href="#downloads">Downloads</a>; they are already at the right size (mm).</li>
+        <li>Bumper quarters: lay them flat as exported.</li>
+        <li>Feet: print open end up, no supports.</li>
+        <li>Total: about 150 g of TPU.</li>
       </ul>
     </div>
   </div>
@@ -245,7 +245,6 @@
     <label class="check"><input type="checkbox" data-k="h4"><span>2 × #6 wood screws, ~1″ long (HDMI rail to shelf upright)</span></label>
     <label class="check"><input type="checkbox" data-k="h5"><span>220-grit sandpaper</span></label>
     <label class="check"><input type="checkbox" data-k="h6"><span>Matte black stain/paint (optional)</span></label>
-    <label class="check"><input type="checkbox" data-k="h7"><span>PLA for the phone stand (optional)</span></label>
   </div>
 </section>
 
@@ -265,8 +264,39 @@
   </ol>
 </section>
 
+<section id="downloads">
+  <h2>Downloads</h2>
+  <p class="sub">Laser files open straight in LightBurn: 1:1 scale, millimetres, every part already laid out on a 20 × 12″ sheet.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="tag wood">Laser</span>&nbsp; LightBurn files</h3>
+      <ul class="dl">
+        <li><a href="files/Sheet-1_Top-plate.svg" download>Sheet 1 · Top plate (.svg)</a></li>
+        <li><a href="files/Sheet-2_Legs-brace-rails-HDMI.svg" download>Sheet 2 · Legs, brace, rails, HDMI holder (.svg)</a></li>
+        <li class="alt"><a href="files/Sheet-1_Top-plate.dxf" download>Sheet 1 (.dxf)</a> · <a href="files/Sheet-2_Legs-brace-rails-HDMI.dxf" download>Sheet 2 (.dxf)</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tpu">TPU</span>&nbsp; 3D print files</h3>
+      <ul class="dl">
+        <li><a href="files/TPU_Edge-bumper-quarter_print-x2.stl" download>Edge bumper quarter · print 2 (.stl)</a></li>
+        <li><a href="files/TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>Edge bumper quarter, mirrored · print 2 (.stl)</a></li>
+        <li><a href="files/TPU_Leg-foot_print-x4.stl" download>Leg foot · print 4 (.stl)</a></li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin:26px 0 10px">Into LightBurn in 4 steps</h3>
+  <ol class="steps">
+    <li><b>Open it.</b> Drag the .svg onto LightBurn (or <i>File → Import</i>). It lands at real size because the file is in millimetres.</li>
+    <li><b>Check the layer.</b> Every line is black, so it all goes on layer <b>00</b>. Set that layer's mode to <b>Line</b> (cut).</li>
+    <li><b>Set cut settings for 1/4″ plywood.</b> Start from your laser's plywood preset (e.g. a 40 W CO2 is often around 8–10 mm/s at 70–80%, 1–2 passes) and adjust after a test.</li>
+    <li><b>Test, then cut.</b> Cut one leg first and check the tab fits the top plate slot. Then run the full sheet.</li>
+  </ol>
+  <p class="note">Bed smaller than 20 × 12″? Select a group of parts in LightBurn and cut them in batches; the parts are already separate shapes.</p>
+</section>
+
 <section id="files">
-  <h2>Files</h2>
+  <h2>Onshape model</h2>
   <p class="sub">Everything is generated by one Onshape feature, so the sizes always match.</p>
   <div class="grid2">
     <div class="card">
@@ -279,10 +309,10 @@
       </ul>
     </div>
     <div class="card">
-      <h3>Phone stand (PLA)</h3>
+      <h3>Laser workflow</h3>
       <ul>
-        <li><a href="https://printables.com/model/942149-adjustable-phone-stand-print-in-place">Printables #942149</a> 5 angles, folds flat, includes STEP</li>
-        <li><a href="https://www.printables.com/model/175124-adjustable-phonetablet-holder-print-in-place">Printables #175124</a> any angle, folds up</li>
+        <li>Use the ready-made files in <a href="#downloads">Downloads</a>; no exporting needed.</li>
+        <li>If you change the model, re-export DXFs from Onshape and they will still import into LightBurn the same way.</li>
       </ul>
     </div>
   </div>
