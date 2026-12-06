@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Platform — Build Guide</title>
+<meta name="description" content="Everything to laser cut and 3D print for the minimalist laptop desk platform and HDMI hub holder.">
+<style>
+  :root {
+    --bg: #fafaf8;
+    --ink: #161616;
+    --muted: #6b6b6b;
+    --line: #e4e2dc;
+    --card: #ffffff;
+    --wood: #c99e66;
+    --wood2: #a97f50;
+    --tpu: #cc1f24;
+    --pla: #3b6fd8;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111112; --ink: #f1f0ec; --muted: #9a9a96; --line: #2a2a2c; --card: #19191b; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+  header.hero { padding: 72px 0 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.04; letter-spacing: -.03em; margin: 10px 0 14px; font-weight: 700; }
+  h2 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 6px; }
+  h3 { font-size: 17px; margin: 0 0 4px; }
+  p.lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+  nav.toc a { white-space: nowrap; text-decoration: none; color: var(--ink); font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); }
+  nav.toc a:hover { border-color: var(--ink); }
+  section { padding: 54px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 34px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .stat b { display: block; font-size: 26px; letter-spacing: -.02em; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .figure { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-top: 18px; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; background: color-mix(in srgb, var(--card) 70%, var(--line)); }
+  tr:last-child td { border-bottom: none; }
+  td.qty { font-variant-numeric: tabular-nums; font-weight: 700; width: 56px; }
+  td.dim { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+  .tag { white-space: nowrap; display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; color: #fff; }
+  .tag.tpu { background: var(--tpu); } .tag.pla { background: var(--pla); } .tag.wood { background: var(--wood2); }
+  .tablewrap { overflow-x: auto; border-radius: var(--radius); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; }
+  .card li { margin: 4px 0; }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: 15px; margin-top: 8px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .note { border-left: 3px solid var(--tpu); padding: 10px 14px; background: var(--card); border-radius: 0 10px 10px 0; margin: 18px 0 0; font-size: 15px; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 62px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  label.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  label.check input { margin-top: 5px; accent-color: var(--tpu); width: 16px; height: 16px; flex: none; }
+  .done { text-decoration: line-through; color: var(--muted); }
+  a { color: inherit; }
+  footer { padding: 60px 0 40px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 120px 1fr; }
+    header.hero { padding-top: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="eyebrow">Build guide · Laser cut + 3D print</div>
+  <h1>Desk Platform</h1>
+  <p class="lead">A minimalist, fixed-height laptop stand that matches the black monitor riser: a vented top, four block legs, side guardrails with cable slots, a soft TPU edge, and a sliding HDMI hub holder.</p>
+  <div class="stats">
+    <div class="stat"><b>15 × 9.25″</b><span>Top plate</span></div>
+    <div class="stat"><b>6.5″</b><span>Height (fixed)</span></div>
+    <div class="stat"><b>18</b><span>Laser-cut wood parts</span></div>
+    <div class="stat"><b>8</b><span>TPU prints</span></div>
+  </div>
+
+  <div class="figure" aria-label="Front view diagram of the stand">
+    <svg viewBox="0 0 760 300" role="img">
+      <title>Front view</title>
+      <!-- desk -->
+      <line x1="20" y1="270" x2="740" y2="270" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+      <!-- legs -->
+      <g fill="var(--wood2)">
+        <rect x="120" y="92" width="22" height="172"/>
+        <rect x="618" y="92" width="22" height="172"/>
+      </g>
+      <!-- feet -->
+      <g fill="var(--tpu)">
+        <rect x="115" y="252" width="32" height="18" rx="7"/>
+        <rect x="613" y="252" width="32" height="18" rx="7"/>
+      </g>
+      <!-- top plate + bumper -->
+      <rect x="60" y="78" width="640" height="16" rx="6" fill="var(--tpu)"/>
+      <rect x="68" y="80" width="624" height="12" rx="3" fill="var(--wood)"/>
+      <!-- guardrails -->
+      <g fill="var(--wood)">
+        <rect x="82" y="30" width="12" height="50" rx="2"/>
+        <rect x="666" y="30" width="12" height="50" rx="2"/>
+      </g>
+      <!-- laptop ghost -->
+      <rect x="140" y="64" width="480" height="14" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>
+      <text x="380" y="58" text-anchor="middle" font-size="13" fill="currentColor" opacity=".55">MacBook</text>
+      <!-- dims -->
+      <g stroke="currentColor" stroke-opacity=".45" fill="none">
+        <line x1="725" y1="78" x2="725" y2="270"/><line x1="718" y1="78" x2="732" y2="78"/><line x1="718" y1="270" x2="732" y2="270"/>
+        <line x1="60" y1="290" x2="700" y2="290"/><line x1="60" y1="283" x2="60" y2="297"/><line x1="700" y1="283" x2="700" y2="297"/>
+      </g>
+      <text x="745" y="178" font-size="13" fill="currentColor" opacity=".7" transform="rotate(-90 745 178)" text-anchor="middle">6.5″</text>
+      <text x="380" y="285" font-size="13" fill="currentColor" opacity=".7" text-anchor="middle">15″</text>
+    </svg>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--wood)"></i>1/4″ plywood (laser cut)</span>
+      <span><i class="dot" style="background:var(--wood2)"></i>Glued double-layer legs</span>
+      <span><i class="dot" style="background:var(--tpu)"></i>TPU (3D printed)</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#laser">Laser cut</a>
+  <a href="#print">3D print</a>
+  <a href="#settings">Print settings</a>
+  <a href="#hardware">Hardware</a>
+  <a href="#assembly">Assembly</a>
+  <a href="#files">Files</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="laser">
+  <h2>Laser cut</h2>
+  <p class="sub">All from 1/4″ (6.35 mm) plywood. Everything fits on two 20 × 12″ sheets.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Qty</th><th>Part</th><th>Size (mm)</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="qty">1</td><td><b>Top plate</b></td><td class="dim">381 × 235</td><td>Hex vents, slots for legs, brace and rails. Gets its own sheet.</td></tr>
+      <tr><td class="qty">4</td><td><b>Leg layer: back</b></td><td class="dim">45 × 162</td><td>Has the brace slot. Glue in pairs → 2 back legs.</td></tr>
+      <tr><td class="qty">4</td><td><b>Leg layer: front</b></td><td class="dim">45 × 162</td><td>Plain. Glue in pairs → 2 front legs.</td></tr>
+      <tr><td class="qty">1</td><td><b>Back brace</b></td><td class="dim">321 × 51</td><td>Hidden under the plate, stops wobble.</td></tr>
+      <tr><td class="qty">2</td><td><b>Guardrail</b> (left + right, identical)</td><td class="dim">201 × 37</td><td>Long 0.5″ cable slot, 0.5″ top strip.</td></tr>
+      <tr><td class="qty">1</td><td><b>HDMI rail</b></td><td class="dim">160 × 25</td><td>2 screw holes. Mounts to the shelf upright.</td></tr>
+      <tr><td class="qty">1</td><td><b>HDMI rail spacer</b></td><td class="dim">160 × 10</td><td>Goes behind the rail so the clips can hook on.</td></tr>
+      <tr><td class="qty">4</td><td><b>HDMI clip layer</b></td><td class="dim">18 × 65</td><td>Glue in pairs → 2 sliding clips.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>Cut one test slot first.</b> “1/4 inch” plywood is often really 5.5–6.0 mm. Measure yours with calipers and set <i>Wood thickness</i> in the Onshape feature so the tabs fit snug.</p>
+</section>
+
+<section id="print">
+  <h2>3D print</h2>
+  <p class="sub">The soft parts are TPU so they protect your wrists and the desk.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Qty</th><th>Part</th><th>Filament</th><th>Size (mm)</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="qty">4</td><td><b>Edge bumper</b> (quarters 1–4)</td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">≈193 × 120 × 11</td><td>Slides onto the plate edge; together they wrap the whole top. Each quarter fits a 220 mm bed.</td></tr>
+      <tr><td class="qty">4</td><td><b>Leg foot</b></td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">18 × 50 × 15</td><td>Sock that pushes over the bottom of each leg. Grips the desk.</td></tr>
+      <tr><td class="qty">1</td><td><b>Phone stand</b> (optional)</td><td><span class="tag pla">PLA</span></td><td class="dim">—</td><td>Print-in-place, folds flat. See <a href="#files">Files</a>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="settings">
+  <h2>Print settings</h2>
+  <p class="sub">Starting points. Tweak for your printer.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="tag tpu">TPU 95A</span>&nbsp; bumpers + feet</h3>
+      <div class="kv">
+        <div>Nozzle / bed</div><div>225–235 °C / 50 °C</div>
+        <div>Speed</div><div>20–30 mm/s (slow!)</div>
+        <div>Retraction</div><div>0.5–1 mm direct drive, off for Bowden</div>
+        <div>Layer height</div><div>0.2 mm</div>
+        <div>Walls</div><div>3</div>
+        <div>Infill</div><div>20% gyroid (feet: 40%)</div>
+        <div>Cooling</div><div>30–50%</div>
+        <div>Supports</div><div>Bumpers: tree supports for the top lip. Feet: none.</div>
+      </div>
+      <ul>
+        <li>Dry the spool first; wet TPU strings and bubbles.</li>
+        <li>Print feet standing upright (open end up).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag pla">PLA</span>&nbsp; phone stand</h3>
+      <div class="kv">
+        <div>Nozzle / bed</div><div>200–215 °C / 60 °C</div>
+        <div>Speed</div><div>Normal profile</div>
+        <div>Layer height</div><div>0.2 mm</div>
+        <div>Infill</div><div>15%</div>
+        <div>Supports</div><div>None (print-in-place)</div>
+      </div>
+      <ul>
+        <li>Snap the hinge free gently after printing.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <h3><span class="tag wood">Laser</span>&nbsp; 1/4″ plywood</h3>
+      <ul>
+        <li>Baltic birch cuts cleanest.</li>
+        <li>Slot clearance in the model: 0.15 mm (the laser kerf adds a bit more).</li>
+        <li>Use masking tape on top to stop scorch marks.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Finish (optional)</h3>
+      <ul>
+        <li>Sand edges with 220 grit.</li>
+        <li>Matte black stain or spray paint to match the monitor riser. Do it before gluing.</li>
+        <li>Print TPU in black for a fully matched look.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="hardware">
+  <h2>Hardware &amp; supplies</h2>
+  <p class="sub">Tick things off as you get them.</p>
+  <div class="card" id="checklist">
+    <label class="check"><input type="checkbox" data-k="h1"><span>Two 20 × 12″ sheets of 1/4″ plywood</span></label>
+    <label class="check"><input type="checkbox" data-k="h2"><span>TPU 95A filament (~150 g)</span></label>
+    <label class="check"><input type="checkbox" data-k="h3"><span>Wood glue + a few clamps</span></label>
+    <label class="check"><input type="checkbox" data-k="h4"><span>2 × #6 wood screws, ~1″ long (HDMI rail to shelf upright)</span></label>
+    <label class="check"><input type="checkbox" data-k="h5"><span>220-grit sandpaper</span></label>
+    <label class="check"><input type="checkbox" data-k="h6"><span>Matte black stain/paint (optional)</span></label>
+    <label class="check"><input type="checkbox" data-k="h7"><span>PLA for the phone stand (optional)</span></label>
+  </div>
+</section>
+
+<section id="assembly">
+  <h2>Assembly</h2>
+  <p class="sub">About an hour, plus glue drying time.</p>
+  <ol class="steps">
+    <li><b>Test fit.</b> Push one leg tab into the top plate. Snug is good; loose means lower the clearance, tight means sand or raise it.</li>
+    <li><b>Finish the wood.</b> Sand edges and stain/paint if you want the black look. Let it dry.</li>
+    <li><b>Make the legs.</b> Glue the 8 leg layers into 4 legs (back with back, front with front). Line up the brace slots on the back pair. Clamp 30 min.</li>
+    <li><b>Add the brace.</b> Slide the back brace's end tabs through the slots in the two back legs.</li>
+    <li><b>Attach the top.</b> Glue the leg tabs and brace tabs into the top plate slots. Set it upside down on a flat surface and let it cure.</li>
+    <li><b>Guardrails.</b> Glue both rails into the side slots. Run cables through the long slot.</li>
+    <li><b>TPU bumper.</b> Press the 4 quarters onto the plate edge, starting at the corners.</li>
+    <li><b>TPU feet.</b> Push a foot onto the bottom of each leg.</li>
+    <li><b>HDMI holder.</b> Glue the clip layers into 2 clips. Screw the spacer, then the rail, to the shelf upright. Hook both clips over the rail, slide the hub in sideways, and move the clips so the ports stay clear.</li>
+  </ol>
+</section>
+
+<section id="files">
+  <h2>Files</h2>
+  <p class="sub">Everything is generated by one Onshape feature, so the sizes always match.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Onshape model</h3>
+      <p style="margin:6px 0 10px"><a href="https://hallco.onshape.com/documents/8601fd2c75b1cdb9fc46f451">Laptop Stand + HDMI Holder</a> (Hall County account)</p>
+      <ul>
+        <li><b>Laser files:</b> right-click a part's flat face → <i>Export as DXF</i>.</li>
+        <li><b>Print files:</b> right-click a TPU part in the parts list → <i>Export</i> → STL.</li>
+        <li><b>Change sizes:</b> double-click <i>Laptop Stand 1</i> in the feature list.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Phone stand (PLA)</h3>
+      <ul>
+        <li><a href="https://printables.com/model/942149-adjustable-phone-stand-print-in-place">Printables #942149</a> 5 angles, folds flat, includes STEP</li>
+        <li><a href="https://www.printables.com/model/175124-adjustable-phonetablet-holder-print-in-place">Printables #175124</a> any angle, folds up</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">Desk Platform · designed in Onshape · laser-cut plywood + TPU</footer>
+
+<script>
+  (function () {
+    var boxes = document.querySelectorAll('#checklist input[type=checkbox]');
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem('deskPlatformChecklist') || '{}'); } catch (e) {}
+    boxes.forEach(function (b) {
+      var span = b.nextElementSibling;
+      if (saved[b.dataset.k]) { b.checked = true; span.classList.add('done'); }
+      b.addEventListener('change', function () {
+        span.classList.toggle('done', b.checked);
+        saved[b.dataset.k] = b.checked;
+        try { localStorage.setItem('deskPlatformChecklist', JSON.stringify(saved)); } catch (e) {}
+      });
+    });
+  })();
+</script>
+</body>
+</html>
