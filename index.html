@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desk Platform — Build Guide</title>
-<meta name="description" content="Everything to laser cut and 3D print for the minimalist laptop desk platform and HDMI hub holder.">
+<title>Desk Platform: Laptop Arm Build Guide</title>
+<meta name="description" content="Everything to laser cut, 3D print and buy for the DIY friction laptop arm that clamps to a shelf board.">
 <style>
   :root {
     --bg: #fafaf8;
@@ -57,7 +57,7 @@
   td.qty { font-variant-numeric: tabular-nums; font-weight: 700; width: 56px; }
   td.dim { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
   .tag { white-space: nowrap; display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; color: #fff; }
-  .tag.tpu { background: var(--tpu); } .tag.wood { background: var(--wood2); }
+  .tag.tpu { background: var(--tpu); } .tag.pla { background: #6b7280; } .tag.wood { background: var(--wood2); }
   .tablewrap { overflow-x: auto; border-radius: var(--radius); }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
@@ -90,53 +90,60 @@
 
 <header class="hero wrap">
   <div class="eyebrow">Build guide · Laser cut + 3D print</div>
-  <h1>Desk Platform</h1>
-  <p class="lead">A minimalist, fixed-height laptop stand that matches the black monitor riser: a vented top, four block legs, side guardrails with cable slots, a soft TPU edge, and a sliding HDMI hub holder.</p>
+  <h1>Laptop Arm</h1>
+  <p class="lead">A DIY friction arm that clamps to a shelf board and holds the laptop in the air. Loosen a knob, move it, tighten it. It swings, raises, reaches and tilts, and the tray keeps the vents, slotted side rails, front lip and soft TPU edge.</p>
   <div class="stats">
-    <div class="stat"><b>15 × 9.25″</b><span>Top plate</span></div>
-    <div class="stat"><b>6.5″</b><span>Height (fixed)</span></div>
-    <div class="stat"><b>18</b><span>Laser-cut wood parts</span></div>
-    <div class="stat"><b>8</b><span>TPU prints</span></div>
+    <div class="stat"><b>4</b><span>Ways it moves</span></div>
+    <div class="stat"><b>15 × 9.25″</b><span>Tray</span></div>
+    <div class="stat"><b>2 sheets</b><span>1/4″ plywood, 20 × 12″</span></div>
+    <div class="stat"><b>10</b><span>3D prints</span></div>
   </div>
 
-  <div class="figure" aria-label="Front view diagram of the stand">
-    <svg viewBox="0 0 760 300" role="img">
-      <title>Front view</title>
-      <!-- desk -->
-      <line x1="20" y1="270" x2="740" y2="270" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
-      <!-- legs -->
+  <div class="figure" aria-label="Side view diagram of the laptop arm">
+    <svg viewBox="0 0 760 330" role="img">
+      <title>Side view</title>
+      <!-- shelf board -->
+      <rect x="20" y="236" width="150" height="20" fill="currentColor" opacity=".14"/>
+      <text x="20" y="228" font-size="12" fill="currentColor" opacity=".6">shelf board</text>
+      <!-- clamp -->
       <g fill="var(--wood2)">
-        <rect x="120" y="92" width="22" height="172"/>
-        <rect x="618" y="92" width="22" height="172"/>
+        <rect x="70" y="214" width="150" height="22"/>
+        <rect x="170" y="214" width="22" height="64"/>
+        <rect x="90" y="258" width="102" height="20"/>
       </g>
-      <!-- feet -->
-      <g fill="var(--tpu)">
-        <rect x="115" y="252" width="32" height="18" rx="7"/>
-        <rect x="613" y="252" width="32" height="18" rx="7"/>
+      <!-- knobs under clamp -->
+      <rect x="108" y="280" width="34" height="12" rx="4" fill="#333"/>
+      <rect x="188" y="238" width="36" height="12" rx="4" fill="#333"/>
+      <!-- yoke -->
+      <rect x="182" y="202" width="48" height="12" rx="3" fill="#8b8f98"/>
+      <rect x="194" y="160" width="24" height="44" rx="10" fill="#8b8f98"/>
+      <!-- lower arm -->
+      <line x1="206" y1="172" x2="390" y2="62" stroke="var(--wood)" stroke-width="26" stroke-linecap="round"/>
+      <!-- upper arm -->
+      <line x1="390" y1="62" x2="560" y2="92" stroke="var(--wood2)" stroke-width="26" stroke-linecap="round"/>
+      <!-- joints -->
+      <g fill="#333"><circle cx="206" cy="172" r="11"/><circle cx="390" cy="62" r="11"/><circle cx="560" cy="92" r="11"/></g>
+      <!-- fin + tray -->
+      <rect x="530" y="56" width="60" height="40" rx="8" fill="var(--wood2)"/>
+      <rect x="420" y="46" width="300" height="10" rx="4" fill="var(--tpu)"/>
+      <rect x="424" y="47" width="292" height="8" fill="var(--wood)"/>
+      <rect x="704" y="34" width="6" height="13" fill="var(--wood)"/>
+      <rect x="440" y="18" width="8" height="29" fill="var(--wood)"/>
+      <rect x="470" y="33" width="230" height="13" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>
+      <text x="585" y="26" text-anchor="middle" font-size="12" fill="currentColor" opacity=".55">MacBook</text>
+      <!-- motion labels -->
+      <g font-size="12" fill="currentColor" opacity=".7">
+        <text x="232" y="232">swing</text>
+        <text x="306" y="158">raise / lower</text>
+        <text x="420" y="110">reach</text>
+        <text x="598" y="122">tilt</text>
       </g>
-      <!-- top plate + bumper -->
-      <rect x="60" y="78" width="640" height="16" rx="6" fill="var(--tpu)"/>
-      <rect x="68" y="80" width="624" height="12" rx="3" fill="var(--wood)"/>
-      <!-- guardrails -->
-      <g fill="var(--wood)">
-        <rect x="82" y="30" width="12" height="50" rx="2"/>
-        <rect x="666" y="30" width="12" height="50" rx="2"/>
-      </g>
-      <!-- laptop ghost -->
-      <rect x="140" y="64" width="480" height="14" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>
-      <text x="380" y="58" text-anchor="middle" font-size="13" fill="currentColor" opacity=".55">MacBook</text>
-      <!-- dims -->
-      <g stroke="currentColor" stroke-opacity=".45" fill="none">
-        <line x1="725" y1="78" x2="725" y2="270"/><line x1="718" y1="78" x2="732" y2="78"/><line x1="718" y1="270" x2="732" y2="270"/>
-        <line x1="60" y1="290" x2="700" y2="290"/><line x1="60" y1="283" x2="60" y2="297"/><line x1="700" y1="283" x2="700" y2="297"/>
-      </g>
-      <text x="745" y="178" font-size="13" fill="currentColor" opacity=".7" transform="rotate(-90 745 178)" text-anchor="middle">6.5″</text>
-      <text x="380" y="285" font-size="13" fill="currentColor" opacity=".7" text-anchor="middle">15″</text>
     </svg>
     <div class="legend">
       <span><i class="dot" style="background:var(--wood)"></i>1/4″ plywood (laser cut)</span>
-      <span><i class="dot" style="background:var(--wood2)"></i>Glued double-layer legs</span>
-      <span><i class="dot" style="background:var(--tpu)"></i>TPU (3D printed)</span>
+      <span><i class="dot" style="background:#8b8f98"></i>PETG (3D printed)</span>
+      <span><i class="dot" style="background:#333"></i>Knobs (PETG)</span>
+      <span><i class="dot" style="background:var(--tpu)"></i>TPU edge</span>
     </div>
   </div>
 </header>
@@ -155,31 +162,36 @@
 
 <section id="laser">
   <h2>Laser cut</h2>
-  <p class="sub">All from 1/4″ (6.35 mm) plywood. Everything fits on two 20 × 12″ sheets.</p>
+  <p class="sub">24 parts from 1/4″ (6.35 mm) plywood, on two 20 × 12″ sheets.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Qty</th><th>Part</th><th>Size (mm)</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td class="qty">1</td><td><b>Top plate</b></td><td class="dim">381 × 235</td><td>Hex vents, slots for legs, brace and rails. Gets its own sheet.</td></tr>
-      <tr><td class="qty">4</td><td><b>Leg layer: back</b></td><td class="dim">45 × 162</td><td>Has the brace slot. Glue in pairs → 2 back legs.</td></tr>
-      <tr><td class="qty">4</td><td><b>Leg layer: front</b></td><td class="dim">45 × 162</td><td>Plain. Glue in pairs → 2 front legs.</td></tr>
-      <tr><td class="qty">1</td><td><b>Back brace</b></td><td class="dim">321 × 51</td><td>Hidden under the plate, stops wobble.</td></tr>
-      <tr><td class="qty">2</td><td><b>Guardrail</b> (left + right, identical)</td><td class="dim">201 × 37</td><td>Long 0.5″ cable slot, 0.5″ top strip.</td></tr>
-      <tr><td class="qty">1</td><td><b>HDMI rail</b></td><td class="dim">160 × 25</td><td>2 screw holes. Mounts to the shelf upright.</td></tr>
-      <tr><td class="qty">1</td><td><b>HDMI rail spacer</b></td><td class="dim">160 × 10</td><td>Goes behind the rail so the clips can hook on.</td></tr>
-      <tr><td class="qty">4</td><td><b>HDMI clip layer</b></td><td class="dim">18 × 65</td><td>Glue in pairs → 2 sliding clips.</td></tr>
+      <tr><td class="qty">1</td><td><b>Tray plate</b></td><td class="dim">381 × 235</td><td>Hex vents, slots for the fin, rails and front lip.</td></tr>
+      <tr><td class="qty">2</td><td><b>Tray fin layer</b></td><td class="dim">120 × 71</td><td>Glue together. Hangs under the tray; the wrist bolt goes through it.</td></tr>
+      <tr><td class="qty">2</td><td><b>Guardrail</b></td><td class="dim">201 × 37</td><td>Left + right, long 0.5″ cable slot.</td></tr>
+      <tr><td class="qty">1</td><td><b>Front lip</b></td><td class="dim">200 × 16</td><td>Stops the laptop sliding when the tray tilts.</td></tr>
+      <tr><td class="qty">2</td><td><b>Lower arm layer</b></td><td class="dim">250 × 30</td><td>Glue together into one 1/2″ thick arm.</td></tr>
+      <tr><td class="qty">2</td><td><b>Upper arm plate</b></td><td class="dim">250 × 30</td><td>Not glued to each other; they sandwich the lower arm and the fin.</td></tr>
+      <tr><td class="qty">2</td><td><b>Upper arm spacer layer</b></td><td class="dim">60 × 30</td><td>Glued between the upper arm plates at the middle.</td></tr>
+      <tr><td class="qty">4</td><td><b>Clamp layer, outer</b></td><td class="dim">155 × 76</td><td>Glued with the 2 inner layers into a 1.5″ thick C-clamp.</td></tr>
+      <tr><td class="qty">2</td><td><b>Clamp layer, inner</b></td><td class="dim">155 × 76</td><td>Comes out in pieces: the gaps form the bolt channels and the M6 nut pocket.</td></tr>
+      <tr><td class="qty">1</td><td><b>HDMI rail</b> + <b>spacer</b></td><td class="dim">160 × 25 / 160 × 10</td><td>Screws to the shelf upright.</td></tr>
+      <tr><td class="qty">4</td><td><b>HDMI clip layer</b></td><td class="dim">18 × 65</td><td>Glue in pairs into 2 sliding clips.</td></tr>
     </tbody>
   </table></div>
-  <p class="note"><b>Cut one test slot first.</b> “1/4 inch” plywood is often really 5.5–6.0 mm. Measure yours with calipers and set <i>Wood thickness</i> in the Onshape feature so the tabs fit snug.</p>
+  <p class="note"><b>Cut one test piece first.</b> “1/4 inch” plywood is often really 5.5–6.0 mm. Check that a fin tab fits the tray slot before cutting both sheets.</p>
 </section>
 
 <section id="print">
   <h2>3D print</h2>
-  <p class="sub">The soft parts are TPU so they protect your wrists and the desk.</p>
+  <p class="sub">PETG for the parts that take load, TPU for the soft edge.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Qty</th><th>Part</th><th>Filament</th><th>Size (mm)</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td class="qty">2 + 2</td><td><b>Edge bumper</b> (normal + mirrored)</td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">193 × 120 × 11</td><td>Slides onto the plate edge; the 4 quarters wrap the whole top. Print 2 of each file. Fits a 220 mm bed.</td></tr>
-      <tr><td class="qty">4</td><td><b>Leg foot</b></td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">18 × 50 × 15</td><td>Sock that pushes over the bottom of each leg. Grips the desk.</td></tr>
+      <tr><td class="qty">4</td><td><b>Knob, M8</b></td><td><span class="tag pla">PETG</span></td><td class="dim">Ø40 × 14</td><td>Swivel, shoulder, elbow, wrist. An M8 nut presses into the hex pocket.</td></tr>
+      <tr><td class="qty">1</td><td><b>Knob, M6</b></td><td><span class="tag pla">PETG</span></td><td class="dim">Ø36 × 14</td><td>Clamp screw. The M6 bolt head presses into the hex pocket.</td></tr>
+      <tr><td class="qty">1</td><td><b>Swivel yoke</b></td><td><span class="tag pla">PETG</span></td><td class="dim">50 × 50 × 64</td><td>Holds the lower arm. Countersunk for a flat-head swivel bolt.</td></tr>
+      <tr><td class="qty">2 + 2</td><td><b>Edge bumper</b> (normal + mirrored)</td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">193 × 120 × 11</td><td>The 4 quarters wrap the tray edge. Print 2 of each file.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -189,47 +201,45 @@
   <p class="sub">Starting points. Tweak for your printer.</p>
   <div class="grid2">
     <div class="card">
-      <h3><span class="tag tpu">TPU 95A</span>&nbsp; bumpers + feet</h3>
+      <h3><span class="tag pla">PETG</span>&nbsp; knobs + yoke</h3>
+      <div class="kv">
+        <div>Nozzle / bed</div><div>235–245 °C / 75–80 °C</div>
+        <div>Layer height</div><div>0.2 mm</div>
+        <div>Walls</div><div>4 (strength matters here)</div>
+        <div>Infill</div><div>40% gyroid</div>
+        <div>Cooling</div><div>30–50%</div>
+        <div>Supports</div><div>None</div>
+      </div>
+      <ul>
+        <li>Yoke: print disk-side down. Knobs: hex pocket facing up.</li>
+        <li>Press nuts in with a vise or a bolt; a dab of super glue keeps them put.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tpu">TPU 95A</span>&nbsp; edge bumper</h3>
       <div class="kv">
         <div>Nozzle / bed</div><div>225–235 °C / 50 °C</div>
         <div>Speed</div><div>20–30 mm/s (slow!)</div>
         <div>Retraction</div><div>0.5–1 mm direct drive, off for Bowden</div>
-        <div>Layer height</div><div>0.2 mm</div>
-        <div>Walls</div><div>3</div>
-        <div>Infill</div><div>20% gyroid (feet: 40%)</div>
-        <div>Cooling</div><div>30–50%</div>
-        <div>Supports</div><div>Bumpers: tree supports for the top lip. Feet: none.</div>
+        <div>Walls / infill</div><div>3 / 20% gyroid</div>
+        <div>Supports</div><div>Tree supports for the top lip</div>
       </div>
-      <ul>
-        <li>Dry the spool first; wet TPU strings and bubbles.</li>
-        <li>Print feet standing upright (open end up).</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Printing tips</h3>
-      <ul>
-        <li>Load the STLs from <a href="#downloads">Downloads</a>; they are already at the right size (mm).</li>
-        <li>Bumper quarters: lay them flat as exported.</li>
-        <li>Feet: print open end up, no supports.</li>
-        <li>Total: about 150 g of TPU.</li>
-      </ul>
+      <ul><li>Dry the spool first; wet TPU strings and bubbles.</li></ul>
     </div>
   </div>
   <div class="grid2" style="margin-top:14px">
     <div class="card">
       <h3><span class="tag wood">Laser</span>&nbsp; 1/4″ plywood</h3>
       <ul>
-        <li>Baltic birch cuts cleanest.</li>
-        <li>Slot clearance in the model: 0.15 mm (the laser kerf adds a bit more).</li>
+        <li>Baltic birch cuts cleanest and is strongest for the arm parts.</li>
         <li>Use masking tape on top to stop scorch marks.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Finish (optional)</h3>
+      <h3>Friction tips</h3>
       <ul>
-        <li>Sand edges with 220 grit.</li>
-        <li>Matte black stain or spray paint to match the monitor riser. Do it before gluing.</li>
-        <li>Print TPU in black for a fully matched look.</li>
+        <li>Put a rubber or cork washer on each side of every moving joint. It holds far better than bare wood.</li>
+        <li>Snug the knobs before you put the laptop on; tighten more if it drifts.</li>
       </ul>
     </div>
   </div>
@@ -239,29 +249,34 @@
   <h2>Hardware &amp; supplies</h2>
   <p class="sub">Tick things off as you get them.</p>
   <div class="card" id="checklist">
-    <label class="check"><input type="checkbox" data-k="h1"><span>Two 20 × 12″ sheets of 1/4″ plywood</span></label>
-    <label class="check"><input type="checkbox" data-k="h2"><span>TPU 95A filament (~150 g)</span></label>
-    <label class="check"><input type="checkbox" data-k="h3"><span>Wood glue + a few clamps</span></label>
-    <label class="check"><input type="checkbox" data-k="h4"><span>2 × #6 wood screws, ~1″ long (HDMI rail to shelf upright)</span></label>
-    <label class="check"><input type="checkbox" data-k="h5"><span>220-grit sandpaper</span></label>
-    <label class="check"><input type="checkbox" data-k="h6"><span>Matte black stain/paint (optional)</span></label>
+    <label class="check"><input type="checkbox" data-k="a1"><span>Two 20 × 12″ sheets of 1/4″ plywood</span></label>
+    <label class="check"><input type="checkbox" data-k="a2"><span>3 × M8 × 40 mm hex bolts (shoulder, elbow, wrist)</span></label>
+    <label class="check"><input type="checkbox" data-k="a3"><span>1 × M8 × 50 mm countersunk (flat-head) bolt (swivel)</span></label>
+    <label class="check"><input type="checkbox" data-k="a4"><span>4 × M8 nuts (go in the knobs)</span></label>
+    <label class="check"><input type="checkbox" data-k="a5"><span>About 10 × M8 washers, plus 6–8 rubber or cork washers</span></label>
+    <label class="check"><input type="checkbox" data-k="a6"><span>1 × M6 × 40 mm hex bolt + 1 × M6 nut (clamp screw)</span></label>
+    <label class="check"><input type="checkbox" data-k="a7"><span>2 × #6 wood screws, about 1″ (HDMI rail)</span></label>
+    <label class="check"><input type="checkbox" data-k="a8"><span>PETG (~80 g) and TPU 95A (~120 g)</span></label>
+    <label class="check"><input type="checkbox" data-k="a9"><span>Wood glue, clamps, 220-grit sandpaper</span></label>
   </div>
 </section>
 
 <section id="assembly">
   <h2>Assembly</h2>
-  <p class="sub">About an hour, plus glue drying time.</p>
+  <p class="sub">An afternoon, plus glue drying time.</p>
   <ol class="steps">
-    <li><b>Test fit.</b> Push one leg tab into the top plate. Snug is good; loose means lower the clearance, tight means sand or raise it.</li>
-    <li><b>Finish the wood.</b> Sand edges and stain/paint if you want the black look. Let it dry.</li>
-    <li><b>Make the legs.</b> Glue the 8 leg layers into 4 legs (back with back, front with front). Line up the brace slots on the back pair. Clamp 30 min.</li>
-    <li><b>Add the brace.</b> Slide the back brace's end tabs through the slots in the two back legs.</li>
-    <li><b>Attach the top.</b> Glue the leg tabs and brace tabs into the top plate slots. Set it upside down on a flat surface and let it cure.</li>
-    <li><b>Guardrails.</b> Glue both rails into the side slots. Run cables through the long slot.</li>
-    <li><b>TPU bumper.</b> Press the 4 quarters onto the plate edge, starting at the corners.</li>
-    <li><b>TPU feet.</b> Push a foot onto the bottom of each leg.</li>
-    <li><b>HDMI holder.</b> Glue the clip layers into 2 clips. Screw the spacer, then the rail, to the shelf upright. Hook both clips over the rail, slide the hub in sideways, and move the clips so the ports stay clear.</li>
+    <li><b>Test fit.</b> Push a fin tab into the tray slot. Snug is good.</li>
+    <li><b>Glue the clamp.</b> Stack: outer, outer, inner, inner, outer, outer. Drop the M6 nut into its pocket in the inner layers first, and line the inner pieces up with the outer edges. Clamp overnight.</li>
+    <li><b>Glue the arm parts.</b> The 2 lower arm layers together, the 2 fin layers together, and the spacer between the upper arm plates at the middle. Put the lower arm between the plates while the glue dries so the gap comes out right.</li>
+    <li><b>Build the tray.</b> Glue the fin, both guardrails and the front lip into the tray plate. Press the 4 TPU bumper pieces onto the edge.</li>
+    <li><b>Prep the knobs.</b> Press an M8 nut into each M8 knob and the M6 bolt head into the M6 knob.</li>
+    <li><b>Clamp it on.</b> Slide the clamp onto the shelf board, opening toward the board. Screw the M6 knob bolt up through the nut until it bites the board.</li>
+    <li><b>Swivel.</b> Drop the flat-head M8 bolt down through the yoke and the clamp's front jaw. Add a washer and an M8 knob underneath.</li>
+    <li><b>Shoulder, elbow, wrist.</b> At each joint: bolt, washer, rubber washer, parts, rubber washer, washer, knob. Lower arm goes in the yoke, upper arm plates go around the lower arm, and the tray fin goes between the plate ends.</li>
+    <li><b>Adjust.</b> Loosen a knob, move, tighten. Snug everything before the laptop goes on, and keep the tray over the desk while you dial it in.</li>
+    <li><b>HDMI holder.</b> Screw the spacer, then the rail, to the shelf upright. Hook both clips on and slide the hub in.</li>
   </ol>
+  <p class="note"><b>Weight limit:</b> this is a friction arm, built for one laptop (about 1.5 kg). Don't lean on the tray, and re-snug the knobs every so often.</p>
 </section>
 
 <section id="downloads">
@@ -271,17 +286,19 @@
     <div class="card">
       <h3><span class="tag wood">Laser</span>&nbsp; LightBurn files</h3>
       <ul class="dl">
-        <li><a href="files/Sheet-1_Top-plate.svg" download>Sheet 1 · Top plate (.svg)</a></li>
-        <li><a href="files/Sheet-2_Legs-brace-rails-HDMI.svg" download>Sheet 2 · Legs, brace, rails, HDMI holder (.svg)</a></li>
-        <li class="alt"><a href="files/Sheet-1_Top-plate.dxf" download>Sheet 1 (.dxf)</a> · <a href="files/Sheet-2_Legs-brace-rails-HDMI.dxf" download>Sheet 2 (.dxf)</a></li>
+        <li><a href="files/Arm_Sheet-1.svg" download>Sheet 1 · Tray, rails, clamp, HDMI clips (.svg)</a></li>
+        <li><a href="files/Arm_Sheet-2.svg" download>Sheet 2 · Arms, fin, clamp, lip, HDMI rail (.svg)</a></li>
+        <li class="alt"><a href="files/Arm_Sheet-1.dxf" download>Sheet 1 (.dxf)</a> · <a href="files/Arm_Sheet-2.dxf" download>Sheet 2 (.dxf)</a></li>
       </ul>
     </div>
     <div class="card">
-      <h3><span class="tag tpu">TPU</span>&nbsp; 3D print files</h3>
+      <h3><span class="tag pla">PETG</span> <span class="tag tpu">TPU</span>&nbsp; 3D print files</h3>
       <ul class="dl">
+        <li><a href="files/PETG_Knob-M8_print-x4.stl" download>Knob M8 · print 4 (.stl)</a></li>
+        <li><a href="files/PETG_Knob-M6_print-x1.stl" download>Knob M6 · print 1 (.stl)</a></li>
+        <li><a href="files/PETG_Swivel-yoke_print-x1.stl" download>Swivel yoke · print 1 (.stl)</a></li>
         <li><a href="files/TPU_Edge-bumper-quarter_print-x2.stl" download>Edge bumper quarter · print 2 (.stl)</a></li>
         <li><a href="files/TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>Edge bumper quarter, mirrored · print 2 (.stl)</a></li>
-        <li><a href="files/TPU_Leg-foot_print-x4.stl" download>Leg foot · print 4 (.stl)</a></li>
       </ul>
     </div>
   </div>
@@ -290,29 +307,28 @@
     <li><b>Open it.</b> Drag the .svg onto LightBurn (or <i>File → Import</i>). It lands at real size because the file is in millimetres.</li>
     <li><b>Check the layer.</b> Every line is black, so it all goes on layer <b>00</b>. Set that layer's mode to <b>Line</b> (cut).</li>
     <li><b>Set cut settings for 1/4″ plywood.</b> Start from your laser's plywood preset (e.g. a 40 W CO2 is often around 8–10 mm/s at 70–80%, 1–2 passes) and adjust after a test.</li>
-    <li><b>Test, then cut.</b> Cut one leg first and check the tab fits the top plate slot. Then run the full sheet.</li>
+    <li><b>Test, then cut.</b> Cut one small part first and check it fits. Then run the full sheet.</li>
   </ol>
   <p class="note">Bed smaller than 20 × 12″? Select a group of parts in LightBurn and cut them in batches; the parts are already separate shapes.</p>
 </section>
 
 <section id="files">
   <h2>Onshape model</h2>
-  <p class="sub">Everything is generated by one Onshape feature, so the sizes always match.</p>
+  <p class="sub">One custom feature builds the whole arm, so every size stays in sync.</p>
   <div class="grid2">
     <div class="card">
       <h3>Onshape model</h3>
-      <p style="margin:6px 0 10px"><a href="https://hallco.onshape.com/documents/8601fd2c75b1cdb9fc46f451">Laptop Stand + HDMI Holder</a> (Hall County account)</p>
+      <p style="margin:6px 0 10px"><a href="https://hallco.onshape.com/documents/8601fd2c75b1cdb9fc46f451">Laptop Stand + HDMI Holder</a> → <i>Part Studio 2</i> (Hall County account)</p>
       <ul>
-        <li><b>Laser files:</b> right-click a part's flat face → <i>Export as DXF</i>.</li>
-        <li><b>Print files:</b> right-click a TPU part in the parts list → <i>Export</i> → STL.</li>
-        <li><b>Change sizes:</b> double-click <i>Laptop Stand 1</i> in the feature list.</li>
+        <li><b>Pose it:</b> double-click <i>Laptop Arm 1</i> and change the swing, arm angles and tilt to see how it moves.</li>
+        <li><b>Resize it:</b> arm lengths and shelf board thickness are settings too.</li>
       </ul>
     </div>
     <div class="card">
       <h3>Laser workflow</h3>
       <ul>
         <li>Use the ready-made files in <a href="#downloads">Downloads</a>; no exporting needed.</li>
-        <li>If you change the model, re-export DXFs from Onshape and they will still import into LightBurn the same way.</li>
+        <li>If you change sizes in Onshape, re-export DXFs (right-click a flat face → <i>Export as DXF</i>). They import into LightBurn the same way.</li>
       </ul>
     </div>
   </div>
@@ -320,20 +336,20 @@
 
 </main>
 
-<footer class="wrap">Desk Platform · designed in Onshape · laser-cut plywood + TPU</footer>
+<footer class="wrap">Desk Platform · Laptop Arm · designed in Onshape · laser-cut plywood + PETG + TPU</footer>
 
 <script>
   (function () {
     var boxes = document.querySelectorAll('#checklist input[type=checkbox]');
     var saved = {};
-    try { saved = JSON.parse(localStorage.getItem('deskPlatformChecklist') || '{}'); } catch (e) {}
+    try { saved = JSON.parse(localStorage.getItem('deskPlatformArmChecklist') || '{}'); } catch (e) {}
     boxes.forEach(function (b) {
       var span = b.nextElementSibling;
       if (saved[b.dataset.k]) { b.checked = true; span.classList.add('done'); }
       b.addEventListener('change', function () {
         span.classList.toggle('done', b.checked);
         saved[b.dataset.k] = b.checked;
-        try { localStorage.setItem('deskPlatformChecklist', JSON.stringify(saved)); } catch (e) {}
+        try { localStorage.setItem('deskPlatformArmChecklist', JSON.stringify(saved)); } catch (e) {}
       });
     });
   })();
