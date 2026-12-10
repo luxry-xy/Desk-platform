@@ -14,3 +14,7 @@ DESIGN=2 python3 tools/make_arm_files.py files
 ```
 
 Onshape: https://hallco.onshape.com/documents/8601fd2c75b1cdb9fc46f451 (folders "Design 1 - Desk base" and "Design 2 - Folding legs")
+
+
+## One file per part
+`files/Design1-parts/` and `files/Design2-parts/` hold every laser part as its own SVG/DXF (`cut-xN` = quantity) and every printed part as its own STL. Zipped as `files/Design1-all-parts.zip` / `Design2-all-parts.zip`.

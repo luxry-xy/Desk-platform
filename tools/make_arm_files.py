@@ -191,6 +191,30 @@ for si, sh in enumerate(sheets, 1):
     from collections import Counter
     print(name, dict(Counter(n for n, _ in pl)))
 
+# ---------- one file per laser part ----------
+import re, shutil
+PDIR = os.path.join(OUT, f"Design{DESIGN}-parts")
+shutil.rmtree(PDIR, ignore_errors=True); os.makedirs(PDIR)
+def slug(t): return re.sub(r"[^A-Za-z0-9]+", "-", t).strip("-")
+for nm, q, g in parts:
+    w, h = size(g)
+    if h > w: g = affinity.rotate(g, 90, origin=(0, 0))
+    g = affinity.translate(norm(g), 2, 2)
+    w, h = size(g); w += 4; h += 4
+    assert w <= BED_W and h <= BED_H, nm
+    name = f"{PRE}Laser_{slug(nm)}_cut-x{q}"
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.2f}mm" height="{h:.2f}mm" viewBox="0 0 {w:.3f} {h:.3f}">',
+           f'<!-- {nm}: cut {q}. 1:1 millimetres, 1/4 in plywood, design {DESIGN}. -->']
+    doc = ezdxf.new("R2010"); doc.units = ezdxf.units.MM; doc.header["$INSUNITS"] = 4
+    msp = doc.modelspace()
+    for ring in rings(g):
+        d = "M" + " L".join(f"{x:.3f},{h - y:.3f}" for x, y in ring) + " Z"
+        svg.append(f'<path d="{d}" fill="none" stroke="#000000" stroke-width="0.1"/>')
+        msp.add_lwpolyline([(round(x, 4), round(y, 4)) for x, y in ring], close=True)
+    svg.append("</svg>")
+    open(os.path.join(PDIR, name + ".svg"), "w").write("\n".join(svg))
+    doc.saveas(os.path.join(PDIR, name + ".dxf"))
+
 # ---------- STLs ----------
 import cadquery as cq
 def knob(rad, hole, af):
@@ -257,3 +281,8 @@ if DESIGN == 2:
     cq.exporters.export(br.translate((0, 0, -bb.zmin)), os.path.join(OUT, PRE + "PETG_Leg-hinge-bracket_print-x2.stl"))
     cq.exporters.export(br.mirror("YZ").translate((0, 0, -bb.zmin)), os.path.join(OUT, PRE + "PETG_Leg-hinge-bracket-MIRRORED_print-x2.stl"))
 print("stl ok")
+for f in os.listdir(OUT):
+    if f.startswith(PRE) and f.endswith(".stl"):
+        shutil.copy(os.path.join(OUT, f), os.path.join(PDIR, f.replace("_print-", "_print-")))
+shutil.make_archive(os.path.join(OUT, f"Design{DESIGN}-all-parts"), "zip", PDIR)
+print("parts folder ok:", len(os.listdir(PDIR)), "files")
