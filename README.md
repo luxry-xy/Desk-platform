@@ -13,4 +13,4 @@ DESIGN=1 python3 tools/make_arm_files.py files
 DESIGN=2 python3 tools/make_arm_files.py files
 ```
 
-Onshape: Design 1 https://hallco.onshape.com/documents/8601fd2c75b1cdb9fc46f451 · Design 2 https://hallco.onshape.com/documents/9ea23498ad0eb6e18434860e
+Onshape: https://hallco.onshape.com/documents/8601fd2c75b1cdb9fc46f451 (folders "Design 1 - Desk base" and "Design 2 - Folding legs")
