@@ -16,7 +16,7 @@ for f in os.listdir(OUT):
 IN = 25.4
 T, C = 0.25 * IN, 0.15
 SLOT = T + C
-B = 0.75 * IN                 # shelf board thickness
+B = 0.5 * IN                  # shelf board thickness (1/2 in)
 L1 = L2 = 220.0
 W, D = 15 * IN, 9.25 * IN
 JAW, SWY, ZP = 25, 50, 45
@@ -56,9 +56,10 @@ cuts = [rect(0, sy * 35, 2 * T + C, 30 + C) for sy in (-1, 1)]
 for sx in (-1, 1):
     cuts += [rect(sx * xr, ry, SLOT, 30 + C) for ry in rTabs]
     cuts.append(rect(sx * 60, yl, 30 + C, SLOT))
+    cuts += [rect(sx * (W / 2 - 30), sy * 60, SLOT, 40 + C) for sy in (-1, 1)]   # desk-base tabs
 HR, WEB = 8, 4
 flat = HR * math.sqrt(3); px = flat + WEB; py = px * math.sqrt(3) / 2
-vxLim = W / 2 - 30
+vxLim = W / 2 - 30 - T - 12
 row, y = 0, -D / 2 + 20 + HR
 while y + HR <= D / 2 - 26:
     off = px / 2 if row % 2 else 0
@@ -69,18 +70,27 @@ while y + HR <= D / 2 - 26:
             cuts.append(hexagon(x, y, HR))
     y += py; row += 1
 parts.append(("Tray plate", 1, part([rr(0, 0, W, D, 10)], cuts)))
-parts.append(("Tray fin layer", 2, part([rr(0, (ZP - 20) / 2, 120, ZP + 20, 10), rect(-35, ZP + T / 2, 30, T), rect(35, ZP + T / 2, 30, T)], [circ(0, 0, 4.2)])))
+parts.append(("Tray fin layer", 2, part([rr(0, (ZP - 20) / 2, 120, ZP + 20, 10), rect(-35, ZP + T / 2, 30, T), rect(35, ZP + T / 2, 30, T)], [circ(0, 0, 4.2), rect(0, -11, 8.4, 22)])))   # open slot: tray lifts off the wrist bolt
 parts.append(("Guardrail", 2, part([rect((lr0 + lr1) / 2, GR / 2, lr1 - lr0, GR)] + [rect(r, -T / 2, 30, T) for r in rTabs],
                                     [corner(lr0, GR, 5, 1), corner(lr1, GR, 5, -1), rr((lr0 + lr1) / 2, 5 + 6.35, (lr1 - lr0) - 24, 12.7, 6.3)])))
 parts.append(("Front lip", 1, part([rect(0, 5, 200, 10), rect(-60, -T / 2, 30, T), rect(60, -T / 2, 30, T)], [corner(-100, 10, 4, 1), corner(100, 10, 4, -1)])))
-# HDMI holder
-holes = [circ(-15, -20, 2), circ(15, -20, 2)]
-parts.append(("HDMI rail", 1, part([rr(0, -12.5, 160, 25, 3)], holes)))
-parts.append(("HDMI rail spacer", 1, part([rr(0, -20, 160, 10, 2)], holes)))
-FW0 = max(12.5, 2 * T + 0.3); FW1 = FW0 + 5; zTop = -26; zBot = zTop - 29
-parts.append(("HDMI clip layer", 4, part([rr((0.4 + FW1) / 2, (zBot - 5 + 5.3) / 2, FW1 - 0.4, 5.3 - (zBot - 5), 2)],
-    [rect((T - 0.2 + FW0) / 2, (-27 + 0.3) / 2, FW0 - (T - 0.2), 27.3), rect((-1 + T + 0.1) / 2, -20, T + 1.1, 14),
-     rect((-1 + FW0) / 2, (zBot + zTop) / 2, FW0 + 1, zTop - zBot)])))
+# desk-mode base (tray drops onto it)
+SOLE, HD = 3, 6.5 * IN
+LX, DLb = W / 2 - 30, D - 30
+LHb = HD - T - SOLE
+BRY, BRH = -(D / 2 - 32), 45
+side = part([rect(0, LHb / 2, DLb, LHb), rect(-60, LHb + T / 2, 40, T), rect(60, LHb + T / 2, 40, T)],
+            [rr(0, (22 + LHb - 26) / 2, DLb - 60, LHb - 48, 14), rect(BRY, LHb - BRH / 2, SLOT, 25 + C),
+             rr(0, 0, DLb - 90, 6, 2.9), corner(-DLb / 2, LHb, 8, 1), corner(DLb / 2, LHb, 8, -1)])
+parts.append(("Desk base side", 2, side))
+bin_ = LX - T / 2
+parts.append(("Desk base brace", 1, part([rect(0, -BRH / 2, 2 * bin_, BRH), rect(-LX, -BRH / 2, T, 25), rect(LX, -BRH / 2, T, 25)],
+                                         [rr(0, -BRH / 2 - 5, 2 * bin_ - 150, BRH - 22, 8)])))
+# HDMI hub cradle (UGREEN CM511 115 x 35 x 12.5)
+HLp, HWh = 116, 35
+parts.append(("HDMI cradle back", 1, part([rr(HLp / 2, (-22 + HWh) / 2, HLp + 14, HWh + 22, 3)], [circ(HLp / 2 - 15, -14, 2.2), circ(HLp / 2 + 15, -14, 2.2)])))
+parts.append(("HDMI cradle spacer", 2, part([rect(HLp / 2, -3, HLp + 14, 6), rect(-3.5, 3, 7, 6), rect(HLp + 3.5, 6.25, 7, 12.5)], [])))
+parts.append(("HDMI cradle front", 1, part([rect(HLp / 2, -0.5, HLp + 14, 11), rect(-2, HWh / 2, 10, HWh - 10), rect(HLp + 1, HWh / 2, 12, HWh - 10)], [])))
 
 # ---------- pack onto 20 x 12 in sheets ----------
 BED_W, BED_H, M, G = 508.0, 304.8, 5.0, 5.0
@@ -190,4 +200,9 @@ bb = bumper.val().BoundingBox()
 bumper = bumper.translate((-bb.xmin, -bb.ymin, -bb.zmin))
 cq.exporters.export(bumper, os.path.join(OUT, "TPU_Edge-bumper-quarter_print-x2.stl"))
 cq.exporters.export(bumper.mirror("YZ"), os.path.join(OUT, "TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl"))
+CH, FL, BWf = 12, 40, 2.5
+ow = T + 0.3 + 2 * BWf
+foot = rr_wp(ow, FL + BWf, ow / 2 - 0.05, 0, SOLE + CH)
+foot = foot.cut(cq.Workplane("XY").workplane(offset=SOLE).center(0, 0.2 - BWf + (BWf - 5) / 2).rect(T + 0.3, FL + 5).extrude(CH + 1))
+cq.exporters.export(foot, os.path.join(OUT, "TPU_Desk-base-foot_print-x4.stl"))
 print("stl ok")
