@@ -11,7 +11,8 @@ import ezdxf
 OUT = sys.argv[1] if len(sys.argv) > 1 else "files"
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
-    os.remove(os.path.join(OUT, f))
+    if f.startswith("D" + os.environ.get("DESIGN", "1") + "_"):
+        os.remove(os.path.join(OUT, f))
 
 IN = 25.4
 T, C = 0.25 * IN, 0.15
@@ -37,55 +38,81 @@ def part(adds, cuts):
     g = unary_union(adds)
     return g.difference(unary_union(cuts)) if cuts else g
 
+
+DESIGN = int(os.environ.get("DESIGN", "1"))     # 1 = twin arm + separate desk base, 2 = twin arm + built-in folding legs
+PRE = f"D{DESIGN}_"
+S, G0, ZP, WB, FL = 110.0, 1.0, 60.0, 40.0, 90.0    # twin spacing, joint gap, tray above wrist, wrist behind centre, fin length
+H = 6.5 * IN
 parts = []   # (name, qty, geom)
 
 # shelf clamp
 clamp = [rect(-2.5, JAW / 2, 155, JAW), rect(14, (-B - 32 + JAW) / 2, 22, B + 32 + JAW), rect(-27.5, -B - 22, 105, 20)]
 parts.append(("Clamp layer (outer)", 4, part(clamp, [])))
 parts.append(("Clamp layer (inner)", 2, part(clamp, [rect(SWY, JAW / 2, 8.5, JAW + 2), rect(-45, -B - 22, 6.6, 22), rect(-45, -B - 22, 10.4, 5.4)])))
-# arm
-parts.append(("Lower arm layer", 2, part([cap(0, 0, L1, 0, 15)], [circ(0, 0, 4.2), circ(L1, 0, 4.2)])))
-parts.append(("Upper arm plate", 2, part([cap(0, 0, L2, 0, 15)], [circ(0, 0, 4.2), circ(L2, 0, 4.2)])))
-parts.append(("Upper arm spacer layer", 2, part([cap(0, 0, 30, 0, 15)], [])))
+# twin arm
+parts.append(("Lower arm layer", 4, part([cap(0, 0, L1, 0, 15)], [circ(0, 0, 4.2), circ(L1, 0, 4.2), rect(60, 0, SLOT, 20 + C)])))
+parts.append(("Lower arm rung", 1, part([rect(0, 0, S - 2 * T, 30), rect(-S / 2, 0, 2 * T, 20), rect(S / 2, 0, 2 * T, 20)], [])))
+parts.append(("Upper arm plate (outer)", 2, part([cap(0, 0, L2, 0, 15)], [circ(0, 0, 4.2), circ(L2, 0, 4.2)])))
+parts.append(("Upper arm plate (inner)", 2, part([cap(0, 0, L2, 0, 15)], [circ(0, 0, 4.2), circ(L2, 0, 4.2), rect(L2 - 70, 0, SLOT, 20 + C)])))
+parts.append(("Upper arm spacer layer", 4, part([cap(0, 0, 30, 0, 15)], [])))
+ri = S / 2 - 2 * T - G0
+parts.append(("Upper arm rung", 1, part([rect(0, 0, 2 * ri, 30), rect(-(ri + T / 2), 0, T, 20), rect(ri + T / 2, 0, T, 20)], [])))
 # tray
 xr, lr0, lr1 = W / 2 - 10, -(D / 2 - 14), D / 2 - 20
 rTabs = [lr0 + 20, (lr0 + lr1) / 2, lr1 - 20]
 yl = D / 2 - 10
 GR = 5 + 12.7 + 12.7
-cuts = [rect(0, sy * 35, 2 * T + C, 30 + C) for sy in (-1, 1)]
+bxs = [-(W / 2 - 70), 0, W / 2 - 70]
+DL = D - 30
+yk = DL / 2 - 25
+cuts = []
 for sx in (-1, 1):
+    cuts += [rect(sx * S / 2, -WB + dy, 2 * T + C, 30 + C) for dy in (-25, 25)]
     cuts += [rect(sx * xr, ry, SLOT, 30 + C) for ry in rTabs]
     cuts.append(rect(sx * 60, yl, 30 + C, SLOT))
-    cuts += [rect(sx * (W / 2 - 30), sy * 60, SLOT, 40 + C) for sy in (-1, 1)]   # desk-base tabs
+    if DESIGN == 1:
+        cuts += [rect(sx * (W / 2 - 30), sy * 60, SLOT, 40 + C) for sy in (-1, 1)]
+    else:
+        cuts += [circ(sx * (W / 2 - 25) + dx, sy * yk, 1.7) for sy in (-1, 1) for dx in (-8, 8)]
+cuts += [rect(bx, -(D / 2 - 11), 30 + C, SLOT) for bx in bxs]
 HR, WEB = 8, 4
 flat = HR * math.sqrt(3); px = flat + WEB; py = px * math.sqrt(3) / 2
-vxLim = W / 2 - 30 - T - 12
+vxLim = (W / 2 - 62) if DESIGN == 2 else (W / 2 - 30 - T - 12)
 row, y = 0, -D / 2 + 20 + HR
 while y + HR <= D / 2 - 26:
     off = px / 2 if row % 2 else 0
     n = int(2 * vxLim // px) + 2
     for i in range(-n, n + 1):
         x = i * px + off
-        if abs(x) + flat / 2 <= vxLim and abs(x) - flat / 2 >= T + 8:
+        if abs(x) + flat / 2 <= vxLim and abs(abs(x) - S / 2) - flat / 2 >= T + 8:
             cuts.append(hexagon(x, y, HR))
     y += py; row += 1
 parts.append(("Tray plate", 1, part([rr(0, 0, W, D, 10)], cuts)))
-parts.append(("Tray fin layer", 2, part([rr(0, (ZP - 20) / 2, 120, ZP + 20, 10), rect(-35, ZP + T / 2, 30, T), rect(35, ZP + T / 2, 30, T)], [circ(0, 0, 4.2), rect(0, -11, 8.4, 22)])))   # open slot: tray lifts off the wrist bolt
+parts.append(("Tray fin layer", 4, part([rr(0, (ZP - 20) / 2, FL, ZP + 20, 10), rect(-25, ZP + T / 2, 30, T), rect(25, ZP + T / 2, 30, T)],
+                                        [circ(0, 0, 4.2), rect(0, -11, 8.4, 22)])))
 parts.append(("Guardrail", 2, part([rect((lr0 + lr1) / 2, GR / 2, lr1 - lr0, GR)] + [rect(r, -T / 2, 30, T) for r in rTabs],
                                     [corner(lr0, GR, 5, 1), corner(lr1, GR, 5, -1), rr((lr0 + lr1) / 2, 5 + 6.35, (lr1 - lr0) - 24, 12.7, 6.3)])))
+bh, hw = 20, W / 2 - 10 - T / 2 - 1
+parts.append(("Back rail", 1, part([rect(0, bh / 2, 2 * hw, bh)] + [rect(bx, -T / 2, 30, T) for bx in bxs],
+                                    [corner(-hw, bh, 5, 1), corner(hw, bh, 5, -1), rect(0, bh - (bh - 6) / 2 + 0.5, 50, bh - 6 + 1)])))
 parts.append(("Front lip", 1, part([rect(0, 5, 200, 10), rect(-60, -T / 2, 30, T), rect(60, -T / 2, 30, T)], [corner(-100, 10, 4, 1), corner(100, 10, 4, -1)])))
-# desk-mode base (tray drops onto it)
-SOLE, HD = 3, 6.5 * IN
-LX, DLb = W / 2 - 30, D - 30
-LHb = HD - T - SOLE
-BRY, BRH = -(D / 2 - 32), 45
-side = part([rect(0, LHb / 2, DLb, LHb), rect(-60, LHb + T / 2, 40, T), rect(60, LHb + T / 2, 40, T)],
-            [rr(0, (22 + LHb - 26) / 2, DLb - 60, LHb - 48, 14), rect(BRY, LHb - BRH / 2, SLOT, 25 + C),
-             rr(0, 0, DLb - 90, 6, 2.9), corner(-DLb / 2, LHb, 8, 1), corner(DLb / 2, LHb, 8, -1)])
-parts.append(("Desk base side", 2, side))
-bin_ = LX - T / 2
-parts.append(("Desk base brace", 1, part([rect(0, -BRH / 2, 2 * bin_, BRH), rect(-LX, -BRH / 2, T, 25), rect(LX, -BRH / 2, T, 25)],
-                                         [rr(0, -BRH / 2 - 5, 2 * bin_ - 150, BRH - 22, 8)])))
+SOLE = 3
+if DESIGN == 1:
+    LX = W / 2 - 30
+    LHb = H - T - SOLE
+    BRY, BRH = -(D / 2 - 32), 45
+    side = part([rect(0, LHb / 2, DL, LHb), rect(-60, LHb + T / 2, 40, T), rect(60, LHb + T / 2, 40, T)],
+                [rr(0, (22 + LHb - 26) / 2, DL - 60, LHb - 48, 14), rect(BRY, LHb - BRH / 2, SLOT, 25 + C),
+                 rr(0, 0, DL - 90, 6, 2.9), corner(-DL / 2, LHb, 8, 1), corner(DL / 2, LHb, 8, -1)])
+    parts.append(("Desk base side", 2, side))
+    bin_ = LX - T / 2
+    parts.append(("Desk base brace", 1, part([rect(0, -BRH / 2, 2 * bin_, BRH), rect(-LX, -BRH / 2, T, 25), rect(LX, -BRH / 2, T, 25)],
+                                             [rr(0, -BRH / 2 - 5, 2 * bin_ - 150, BRH - 22, 8)])))
+else:
+    LH = (H - T) - 26 - SOLE
+    bd = 20
+    parts.append(("Folding leg", 2, part([rect(0, -LH / 2, DL, LH), rect(-yk, 3.25, 16, 6.5), rect(yk, 3.25, 16, 6.5)],
+                                         [rr(0, -LH / 2, DL - 30, LH - 2 * bd, 12)])))
 # HDMI hub cradle (UGREEN CM511 115 x 35 x 12.5)
 HLp, HWh = 116, 35
 parts.append(("HDMI cradle back", 1, part([rr(HLp / 2, (-22 + HWh) / 2, HLp + 14, HWh + 22, 3)], [circ(HLp / 2 - 15, -14, 2.2), circ(HLp / 2 + 15, -14, 2.2)])))
@@ -106,7 +133,7 @@ for nm, q, g in parts:
     if h > w: g = affinity.rotate(g, 90, origin=(0, 0))
     g = norm(g)
     items += [(nm, g)] * q
-items.sort(key=lambda it: -size(it[1])[1])
+items.sort(key=lambda it: -(size(it[1])[0] * size(it[1])[1]))
 
 sheets = []
 def free_spot(sh, g):
@@ -148,9 +175,9 @@ for si, sh in enumerate(sheets, 1):
         assert pl[i][1].bounds[2] <= BED_W + 1e-6 and pl[i][1].bounds[3] <= BED_H + 1e-6
         for j in range(i + 1, len(pl)):
             assert not pl[i][1].intersects(pl[j][1]), (pl[i][0], pl[j][0])
-    name = f"Arm_Sheet-{si}"
+    name = f"{PRE}Laser-Sheet-{si}"
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{BED_W}mm" height="{BED_H}mm" viewBox="0 0 {BED_W} {BED_H}">',
-           f'<!-- Laptop arm laser file {name}: 1:1, millimetres, 1/4 in plywood. Black = cut (LightBurn layer 00). -->']
+           f'<!-- Laptop arm laser file {name}: 1:1, millimetres, 1/4 in plywood, design {DESIGN}. Black = cut (LightBurn layer 00). -->']
     doc = ezdxf.new("R2010"); doc.units = ezdxf.units.MM; doc.header["$INSUNITS"] = 4
     msp = doc.modelspace()
     for nm, g in pl:
@@ -174,21 +201,26 @@ def knob(rad, hole, af):
     k = k.cut(cq.Workplane("XY").circle(hole / 2).extrude(14))
     k = k.cut(cq.Workplane("XY").polygon(6, 2 * (af / math.sqrt(3) + 0.1)).extrude(7))
     return k
-cq.exporters.export(knob(20, 8.4, 13.1), os.path.join(OUT, "PETG_Knob-M8_print-x4.stl"))
-cq.exporters.export(knob(18, 6.4, 10.1), os.path.join(OUT, "PETG_Knob-M6_print-x1.stl"))
+cq.exporters.export(knob(20, 8.4, 13.1), os.path.join(OUT, PRE + "PETG_Knob-M8_print-x7.stl"))
+cq.exporters.export(knob(18, 6.4, 10.1), os.path.join(OUT, PRE + "PETG_Knob-M6_print-x1.stl"))
 
-yoke = cq.Workplane("XY").circle(25).extrude(8)
-for s in (-1, 1):
-    x0 = (T + 0.3) if s > 0 else -(T + 0.3) - 6
-    ear = (cq.Workplane("YZ", origin=(x0, 0, 0)).center(0, 12).rect(36, 8).extrude(6)
-           .union(cq.Workplane("YZ", origin=(x0, 0, 0)).center(0, 14).circle(15).extrude(6))
-           .union(cq.Workplane("YZ", origin=(x0, 0, 0)).center(0, 31).rect(30, 34).extrude(6))
-           .union(cq.Workplane("YZ", origin=(x0, 0, 0)).center(0, 48).circle(15).extrude(6)))
-    yoke = yoke.union(ear)
-yoke = yoke.cut(cq.Workplane("XY").circle(4.2).extrude(8))
-yoke = yoke.cut(cq.Workplane("XY").add(cq.Solid.makeCone(4.2, 8.3, 4.5, pnt=cq.Vector(0, 0, 8 - 4.5 + 0.001))))   # countersink for M8 flat-head swivel bolt
-yoke = yoke.cut(cq.Workplane("YZ", origin=(-20, 0, 0)).center(0, 48).circle(4.2).extrude(40))
-cq.exporters.export(yoke, os.path.join(OUT, "PETG_Swivel-yoke_print-x1.stl"))
+# twin swivel yoke (origin = base bottom on the swivel axis)
+E, BT, ZS = 6.0, 8.0, 48.0
+hwy = S / 2 + T + G0 + E
+yoke = (cq.Workplane("XY").sketch().rect(2 * hwy, 36).vertices().fillet(6).finalize().extrude(BT)
+        .union(cq.Workplane("XY").circle(25).extrude(BT)))
+for s_ in (-1, 1):
+    for x0 in (s_ * S / 2 + T + G0, s_ * S / 2 - T - G0 - E):
+        wp = lambda: cq.Workplane("YZ", origin=(x0, 0, 0))
+        ear = (wp().center(0, BT + 4).rect(36, 8).extrude(E)
+               .union(wp().center(0, 14).circle(15).extrude(E))
+               .union(wp().center(0, (14 + ZS) / 2).rect(30, ZS - 14).extrude(E))
+               .union(wp().center(0, ZS).circle(15).extrude(E)))
+        yoke = yoke.union(ear)
+yoke = yoke.cut(cq.Workplane("XY").circle(4.2).extrude(BT))
+yoke = yoke.cut(cq.Workplane("XY").add(cq.Solid.makeCone(4.2, 8.3, 4.5, pnt=cq.Vector(0, 0, BT - 4.5 + 0.001))))
+yoke = yoke.cut(cq.Workplane("YZ", origin=(-hwy - 5, 0, 0)).center(0, ZS).circle(4.2).extrude(2 * hwy + 10))
+cq.exporters.export(yoke, os.path.join(OUT, PRE + "PETG_Swivel-yoke-twin_print-x1.stl"))
 
 BW, COV = 2.5, 5
 def rr_wp(w, h, r, z0, depth):
@@ -198,11 +230,30 @@ quad = cq.Workplane("XY").box(W / 2 + 20, D / 2 + 20, T + 2 * BW + 2, centered=F
 bumper = outer.intersect(quad).cut(rr_wp(W + 0.4, D + 0.4, 10.2, BW - 0.2, T + 0.4)).cut(rr_wp(W - 2 * COV, D - 2 * COV, 6, -1, T + 2 * BW + 2))
 bb = bumper.val().BoundingBox()
 bumper = bumper.translate((-bb.xmin, -bb.ymin, -bb.zmin))
-cq.exporters.export(bumper, os.path.join(OUT, "TPU_Edge-bumper-quarter_print-x2.stl"))
-cq.exporters.export(bumper.mirror("YZ"), os.path.join(OUT, "TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl"))
-CH, FL, BWf = 12, 40, 2.5
+cq.exporters.export(bumper, os.path.join(OUT, PRE + "TPU_Edge-bumper-quarter_print-x2.stl"))
+cq.exporters.export(bumper.mirror("YZ"), os.path.join(OUT, PRE + "TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl"))
+CH, FLf, BWf = 12, 40, 2.5
 ow = T + 0.3 + 2 * BWf
-foot = rr_wp(ow, FL + BWf, ow / 2 - 0.05, 0, SOLE + CH)
-foot = foot.cut(cq.Workplane("XY").workplane(offset=SOLE).center(0, 0.2 - BWf + (BWf - 5) / 2).rect(T + 0.3, FL + 5).extrude(CH + 1))
-cq.exporters.export(foot, os.path.join(OUT, "TPU_Desk-base-foot_print-x4.stl"))
+foot = rr_wp(ow, FLf + BWf, ow / 2 - 0.05, 0, SOLE + CH)
+foot = foot.cut(cq.Workplane("XY").workplane(offset=SOLE).center(0, 0.2 - BWf + (BWf - 5) / 2).rect(T + 0.3, FLf + 5).extrude(CH + 1))
+cq.exporters.export(foot, os.path.join(OUT, PRE + "TPU_Foot-cap_print-x4.stl"))
+if DESIGN == 2:
+    cq.exporters.export(knob(12, 5.3, 8.1), os.path.join(OUT, PRE + "PETG_Knob-M5_print-x4.stl"))
+    # leg hinge knuckle: axis along Z for printing, r9 x 16 long, M5 hole, slot for the leg tab
+    kn = cq.Workplane("XY").circle(9).extrude(16).cut(cq.Workplane("XY").circle(2.65).extrude(16))
+    kn = kn.cut(cq.Workplane("XY").center(0, -6.6).rect(T + 0.2, 6.8).extrude(16))
+    cq.exporters.export(kn, os.path.join(OUT, PRE + "PETG_Leg-hinge-knuckle_print-x4.stl"))
+    # hinge bracket (axis at x=0, z=-16; plate underside z=0), printed upside down
+    br = cq.Workplane("XY").workplane(offset=-6).center(1, 0).rect(26, 28).extrude(6)
+    for y0 in (9, -14):
+        prof = (cq.Workplane("XZ", origin=(0, y0 + 5, 0)).center(0, -16).circle(9).extrude(5)
+                .union(cq.Workplane("XZ", origin=(0, y0 + 5, 0)).center(0, -11).rect(18, 10).extrude(5))
+                .union(cq.Workplane("XZ", origin=(0, y0 + 5, 0)).center((T / 2 + 0.5 + 12) / 2, -23).rect(12 - (T / 2 + 0.5), 34).extrude(5)))
+        br = br.union(prof)
+    br = br.cut(cq.Workplane("XZ", origin=(0, 20, 0)).center(0, -16).circle(2.65).extrude(40))
+    for dx in (-8, 8):
+        br = br.cut(cq.Workplane("XY").workplane(offset=-7).center(dx, 0).circle(1.7).extrude(8))
+    bb = br.val().BoundingBox()
+    cq.exporters.export(br.translate((0, 0, -bb.zmin)), os.path.join(OUT, PRE + "PETG_Leg-hinge-bracket_print-x2.stl"))
+    cq.exporters.export(br.mirror("YZ").translate((0, 0, -bb.zmin)), os.path.join(OUT, PRE + "PETG_Leg-hinge-bracket-MIRRORED_print-x2.stl"))
 print("stl ok")
