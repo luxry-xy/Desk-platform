@@ -77,6 +77,42 @@
   ul.dl li { margin: 8px 0; }
   ul.dl a { font-weight: 600; }
   ul.dl li.alt { font-size: 14px; color: var(--muted); }
+  .viewer { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .v-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .v-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+  .viewer button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  .v-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .v-actions { display: flex; gap: 6px; }
+  .v-actions button { border: 1px solid var(--line); }
+  .v-actions button:hover { border-color: var(--ink); }
+  .v-play { min-width: 84px; font-weight: 600; background: var(--tpu) !important; color: #fff !important; border-color: var(--tpu) !important; }
+  .v-canvas { position: relative; height: 520px; background: linear-gradient(#f6f4ef, #e9e5dc); touch-action: none; }
+  .v-canvas canvas { display: block; width: 100%; height: 100%; }
+  .v-loading[hidden] { display: none; }
+  .v-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6b6b6b; font-size: 14px; }
+  .v-caption { position: absolute; left: 14px; bottom: 12px; right: 14px; pointer-events: none; font-size: 15px; font-weight: 600; color: #161616; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  .v-help { font-size: 13px; color: var(--muted); padding: 10px 14px 0; }
+  .v-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; padding: 10px 14px 16px; }
+  .v-row { display: grid; grid-template-columns: 150px 1fr 48px; align-items: center; gap: 10px; font-size: 14px; }
+  .v-row input { width: 100%; accent-color: var(--tpu); }
+  .v-row output { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+  .viewer:not(.is-d2) .d2only { display: none; }
+  @media (max-width: 720px) { .v-canvas { height: 380px; } .v-sliders { grid-template-columns: 1fr; } .v-row { grid-template-columns: 120px 1fr 44px; } }
+  .dltabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; margin-bottom: 14px; }
+  .dltabs button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  .dltabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .dlhead { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .bigdl { display: block; text-align: center; font-weight: 600; text-decoration: none; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); }
+  .bigdl:hover { opacity: .88; }
+  .tiny { font-size: 13px; color: var(--muted); margin: 10px 0 12px; }
+  .tiny a { color: var(--ink); font-weight: 600; }
+  .muted { color: var(--muted); }
+  table.dltab { font-size: 14px; }
+  table.dltab td, table.dltab th { padding: 8px 10px; }
+  td.get { white-space: nowrap; text-align: right; }
+  td.get a { display: inline-block; font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin-left: 4px; }
+  td.get a:hover { border-color: var(--ink); }
+  .dlset[hidden] { display: none; }
   footer { padding: 60px 0 40px; color: var(--muted); font-size: 14px; }
   @media (max-width: 720px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -85,6 +121,8 @@
     header.hero { padding-top: 48px; }
   }
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="viewer.js"></script>
 </head>
 <body>
 
@@ -99,56 +137,29 @@
     <div class="stat"><b>2 arms</b><span>Twin arm for stiffness</span></div>
   </div>
 
-  <div class="figure" aria-label="Side view diagram of the laptop arm">
-    <svg viewBox="0 0 760 330" role="img">
-      <title>Side view</title>
-      <!-- shelf board -->
-      <rect x="20" y="236" width="150" height="20" fill="currentColor" opacity=".14"/>
-      <text x="20" y="228" font-size="12" fill="currentColor" opacity=".6">shelf board</text>
-      <!-- clamp -->
-      <g fill="var(--wood2)">
-        <rect x="70" y="214" width="150" height="22"/>
-        <rect x="170" y="214" width="22" height="64"/>
-        <rect x="90" y="258" width="102" height="20"/>
-      </g>
-      <!-- knobs under clamp -->
-      <rect x="108" y="280" width="34" height="12" rx="4" fill="#333"/>
-      <rect x="188" y="238" width="36" height="12" rx="4" fill="#333"/>
-      <!-- yoke -->
-      <rect x="182" y="202" width="48" height="12" rx="3" fill="#8b8f98"/>
-      <rect x="194" y="160" width="24" height="44" rx="10" fill="#8b8f98"/>
-      <!-- lower arm -->
-      <line x1="206" y1="172" x2="390" y2="62" stroke="var(--wood)" stroke-width="26" stroke-linecap="round"/>
-      <!-- upper arm -->
-      <line x1="390" y1="62" x2="560" y2="92" stroke="var(--wood2)" stroke-width="26" stroke-linecap="round"/>
-      <!-- joints -->
-      <g fill="#333"><circle cx="206" cy="172" r="11"/><circle cx="390" cy="62" r="11"/><circle cx="560" cy="92" r="11"/></g>
-      <!-- fin + tray -->
-      <rect x="530" y="56" width="60" height="40" rx="8" fill="var(--wood2)"/>
-      <rect x="420" y="46" width="300" height="10" rx="4" fill="var(--tpu)"/>
-      <rect x="424" y="47" width="292" height="8" fill="var(--wood)"/>
-      <rect x="704" y="34" width="6" height="13" fill="var(--wood)"/>
-      <rect x="440" y="18" width="8" height="29" fill="var(--wood)"/>
-      <rect x="470" y="33" width="230" height="13" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>
-      <text x="585" y="26" text-anchor="middle" font-size="12" fill="currentColor" opacity=".55">MacBook</text>
-      <!-- motion labels -->
-      <g font-size="12" fill="currentColor" opacity=".7">
-        <text x="232" y="232">swing</text>
-        <text x="306" y="158">raise / lower</text>
-        <text x="420" y="110">reach</text>
-        <text x="598" y="122">tilt</text>
-      </g>
-    </svg>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--wood)"></i>1/4″ plywood (laser cut)</span>
-      <span><i class="dot" style="background:#8b8f98"></i>PETG (3D printed)</span>
-      <span><i class="dot" style="background:#333"></i>Knobs (PETG)</span>
-      <span><i class="dot" style="background:var(--tpu)"></i>TPU edge</span>
+  <div id="viewer" class="viewer">
+    <div class="v-top">
+      <div class="v-seg" role="group" aria-label="Design">
+        <button data-design="1" aria-pressed="true">Design 1 · desk base</button>
+        <button data-design="2" aria-pressed="false">Design 2 · folding legs</button>
+      </div>
+      <div class="v-actions">
+        <button class="v-play" data-play aria-pressed="false">Start</button>
+        <button data-reset>Reset</button>
+      </div>
     </div>
+    <div class="v-canvas">
+      <div class="v-loading">Loading 3D model…</div>
+      <div class="v-caption" aria-live="polite"></div>
+    </div>
+    <div class="v-help">Drag a part to move its joint · drag empty space to orbit · scroll or pinch to zoom. Joint limits match the Onshape assembly.</div>
+    <div class="v-sliders"></div>
+    <noscript><p class="sub">The 3D viewer needs JavaScript.</p></noscript>
   </div>
 </header>
 
 <nav class="toc"><div class="wrap">
+  <a href="#viewer">3D</a>
   <a href="#designs">Designs</a>
   <a href="#laser">Laser cut</a>
   <a href="#print">3D print</a>
@@ -347,48 +358,54 @@
 
 <section id="downloads">
   <h2>Downloads</h2>
-  <p class="sub">Laser files open straight in LightBurn: 1:1 scale, millimetres, every part already laid out on a 20 × 12″ sheet. Want to cut or print one piece at a time (or re-cut a broken part)? Grab the <b>all parts</b> zip: every laser part is its own .svg/.dxf and every printed part its own .stl, with the quantity in the file name (<i>cut-x4</i> = cut 4).</p>
-  <div class="grid2">
-    <div class="card">
-      <h3>Design 1 · separate desk base</h3>
-      <ul class="dl">
-        <li><a href="files/Design2-all-parts.zip" download><b>All parts, one file each (.zip)</b></a></li>
-        <li><a href="files/Design1-all-parts.zip" download><b>All parts, one file each (.zip)</b></a></li>
-        <li><a href="files/D1_Laser-Sheet-1.svg" download>Sheet 1 (.svg)</a> · <a href="files/D1_Laser-Sheet-1.dxf" download>.dxf</a></li>
-        <li><a href="files/D1_Laser-Sheet-2.svg" download>Sheet 2 (.svg)</a> · <a href="files/D1_Laser-Sheet-2.dxf" download>.dxf</a></li>
-        <li><a href="files/D1_Laser-Sheet-3.svg" download>Sheet 3 (.svg)</a> · <a href="files/D1_Laser-Sheet-3.dxf" download>.dxf</a></li>
-        <li><a href="files/D1_Laser-Sheet-4.svg" download>Sheet 4 (.svg)</a> · <a href="files/D1_Laser-Sheet-4.dxf" download>.dxf</a></li>
-      </ul>
-      <ul class="dl">
-        <li><a href="files/D1_PETG_Knob-M8_print-x7.stl" download>Knob M8 · print 7 (.stl)</a></li>
-        <li><a href="files/D1_PETG_Knob-M6_print-x1.stl" download>Knob M6 · print 1 (.stl)</a></li>
-        <li><a href="files/D1_PETG_Swivel-yoke-twin_print-x1.stl" download>Swivel yoke twin · print 1 (.stl)</a></li>
-        <li><a href="files/D1_TPU_Edge-bumper-quarter_print-x2.stl" download>Edge bumper quarter · print 2 (.stl)</a></li>
-        <li><a href="files/D1_TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>Edge bumper quarter MIRRORED · print 2 (.stl)</a></li>
-        <li><a href="files/D1_TPU_Foot-cap_print-x4.stl" download>Foot cap · print 4 (.stl)</a></li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Design 2 · folding legs</h3>
-      <ul class="dl">
-        <li><a href="files/D2_Laser-Sheet-1.svg" download>Sheet 1 (.svg)</a> · <a href="files/D2_Laser-Sheet-1.dxf" download>.dxf</a></li>
-        <li><a href="files/D2_Laser-Sheet-2.svg" download>Sheet 2 (.svg)</a> · <a href="files/D2_Laser-Sheet-2.dxf" download>.dxf</a></li>
-        <li><a href="files/D2_Laser-Sheet-3.svg" download>Sheet 3 (.svg)</a> · <a href="files/D2_Laser-Sheet-3.dxf" download>.dxf</a></li>
-      </ul>
-      <ul class="dl">
-        <li><a href="files/D2_PETG_Knob-M8_print-x7.stl" download>Knob M8 · print 7 (.stl)</a></li>
-        <li><a href="files/D2_PETG_Knob-M6_print-x1.stl" download>Knob M6 · print 1 (.stl)</a></li>
-        <li><a href="files/D2_PETG_Swivel-yoke-twin_print-x1.stl" download>Swivel yoke twin · print 1 (.stl)</a></li>
-        <li><a href="files/D2_TPU_Edge-bumper-quarter_print-x2.stl" download>Edge bumper quarter · print 2 (.stl)</a></li>
-        <li><a href="files/D2_TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>Edge bumper quarter MIRRORED · print 2 (.stl)</a></li>
-        <li><a href="files/D2_TPU_Foot-cap_print-x4.stl" download>Foot cap · print 4 (.stl)</a></li>
-        <li><a href="files/D2_PETG_Knob-M5_print-x4.stl" download>Knob M5 · print 4 (.stl)</a></li>
-        <li><a href="files/D2_PETG_Leg-hinge-knuckle_print-x4.stl" download>Leg hinge knuckle · print 4 (.stl)</a></li>
-        <li><a href="files/D2_PETG_Leg-hinge-bracket_print-x2.stl" download>Leg hinge bracket · print 2 (.stl)</a></li>
-        <li><a href="files/D2_PETG_Leg-hinge-bracket-MIRRORED_print-x2.stl" download>Leg hinge bracket MIRRORED · print 2 (.stl)</a></li>
-      </ul>
+  <p class="sub">Pick your design, then grab files one part at a time or everything in one zip. Laser parts go to the laser cutter, printed parts go to the 3D printer. The number after × is how many to make.</p>
+<!-- DL:START (generated by tools/make_downloads.py) -->
+  <div class="dltabs" role="group" aria-label="Design">
+    <button data-dltab="1" aria-pressed="true">Design 1 · desk base</button>
+    <button data-dltab="2" aria-pressed="false">Design 2 · folding legs</button>
+  </div>
+  <div class="dlset" data-dl="1">
+    <div class="grid2">
+      <div class="card">
+        <div class="dlhead"><span class="tag wood">Laser cut</span><span>LightBurn · 1/4″ plywood</span></div>
+        <a class="bigdl" href="files/Design1-laser.zip" download>Download all laser files (.zip)</a>
+        <p class="tiny">SVG opens at real size in LightBurn. DXF is for any other laser or CAM software. Full 4-sheet layouts: <a href="files/D1_Laser-Sheet-1.svg" download>Sheet 1</a> <a href="files/D1_Laser-Sheet-2.svg" download>Sheet 2</a> <a href="files/D1_Laser-Sheet-3.svg" download>Sheet 3</a> <a href="files/D1_Laser-Sheet-4.svg" download>Sheet 4</a> <span class="muted">(SVG; DXF is in the zip)</span></p>
+        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Cut</th><th></th></tr></thead><tbody>
+          <tr><td>Back rail</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Back-rail_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Back-rail_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Clamp layer inner</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Clamp-layer-inner_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Clamp-layer-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Clamp layer outer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Clamp-layer-outer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Clamp-layer-outer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Desk base brace</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Desk-base-brace_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Desk-base-brace_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Desk base side</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Desk-base-side_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Desk-base-side_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Front lip</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Front-lip_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Front-lip_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Guardrail</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Guardrail_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Guardrail_cut-x2.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle back</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_HDMI-cradle-back_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_HDMI-cradle-back_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle front</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_HDMI-cradle-front_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_HDMI-cradle-front_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle spacer</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_HDMI-cradle-spacer_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_HDMI-cradle-spacer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Lower arm layer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Lower-arm-layer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Lower-arm-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Lower arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Lower-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Lower-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Tray fin layer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Tray-fin-layer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Tray-fin-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Tray plate</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Tray-plate_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Tray-plate_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate inner</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-plate-inner_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-plate-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate outer</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-plate-outer_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-plate-outer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm spacer layer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-spacer-layer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-spacer-layer_cut-x4.dxf" download>DXF</a></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="dlhead"><span class="tag pla">3D print</span><span>Bambu Studio · PrusaSlicer · Cura · Orca</span></div>
+        <a class="bigdl" href="files/Design1-print.zip" download>Download all print files (.zip)</a>
+        <p class="tiny">STL, millimetres, already sitting flat in the print orientation. Drag into your slicer. Settings are in <a href="#settings">Print settings</a>.</p>
+        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Material</th><th>Print</th><th></th></tr></thead><tbody>
+          <tr><td>Knob M6</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_PETG_Knob-M6_print-x1.stl" download>STL</a></td></tr><tr><td>Knob M8</td><td><span class="tag pla">PETG</span></td><td class="qty">×7</td><td class="get"><a href="files/Design1-parts/D1_PETG_Knob-M8_print-x7.stl" download>STL</a></td></tr><tr><td>Swivel yoke twin</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_PETG_Swivel-yoke-twin_print-x1.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter (mirrored)</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_TPU_Edge-bumper-quarter_print-x2.stl" download>STL</a></td></tr><tr><td>Foot cap</td><td><span class="tag tpu">TPU</span></td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_TPU_Foot-cap_print-x4.stl" download>STL</a></td></tr>
+        </tbody></table></div>
+      </div>
     </div>
   </div>
+  <div class="dlset" data-dl="2" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="dlhead"><span class="tag wood">Laser cut</span><span>LightBurn · 1/4″ plywood</span></div>
+        <a class="bigdl" href="files/Design2-laser.zip" download>Download all laser files (.zip)</a>
+        <p class="tiny">SVG opens at real size in LightBurn. DXF is for any other laser or CAM software. Full 3-sheet layouts: <a href="files/D2_Laser-Sheet-1.svg" download>Sheet 1</a> <a href="files/D2_Laser-Sheet-2.svg" download>Sheet 2</a> <a href="files/D2_Laser-Sheet-3.svg" download>Sheet 3</a> <span class="muted">(SVG; DXF is in the zip)</span></p>
+        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Cut</th><th></th></tr></thead><tbody>
+          <tr><td>Back rail</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Back-rail_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Back-rail_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Clamp layer inner</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Clamp-layer-inner_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Clamp-layer-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Clamp layer outer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Clamp-layer-outer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Clamp-layer-outer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Folding leg</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Folding-leg_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Folding-leg_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Front lip</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Front-lip_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Front-lip_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Guardrail</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Guardrail_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Guardrail_cut-x2.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle back</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_HDMI-cradle-back_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_HDMI-cradle-back_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle front</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_HDMI-cradle-front_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_HDMI-cradle-front_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle spacer</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_HDMI-cradle-spacer_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_HDMI-cradle-spacer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Lower arm layer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Lower-arm-layer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Lower-arm-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Lower arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Lower-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Lower-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Tray fin layer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Tray-fin-layer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Tray-fin-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Tray plate</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Tray-plate_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Tray-plate_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate inner</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-plate-inner_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-plate-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate outer</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-plate-outer_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-plate-outer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm spacer layer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-spacer-layer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-spacer-layer_cut-x4.dxf" download>DXF</a></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="dlhead"><span class="tag pla">3D print</span><span>Bambu Studio · PrusaSlicer · Cura · Orca</span></div>
+        <a class="bigdl" href="files/Design2-print.zip" download>Download all print files (.zip)</a>
+        <p class="tiny">STL, millimetres, already sitting flat in the print orientation. Drag into your slicer. Settings are in <a href="#settings">Print settings</a>.</p>
+        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Material</th><th>Print</th><th></th></tr></thead><tbody>
+          <tr><td>Knob M5</td><td><span class="tag pla">PETG</span></td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_PETG_Knob-M5_print-x4.stl" download>STL</a></td></tr><tr><td>Knob M6</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_PETG_Knob-M6_print-x1.stl" download>STL</a></td></tr><tr><td>Knob M8</td><td><span class="tag pla">PETG</span></td><td class="qty">×7</td><td class="get"><a href="files/Design2-parts/D2_PETG_Knob-M8_print-x7.stl" download>STL</a></td></tr><tr><td>Leg hinge bracket (mirrored)</td><td><span class="tag pla">PETG</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_PETG_Leg-hinge-bracket-MIRRORED_print-x2.stl" download>STL</a></td></tr><tr><td>Leg hinge bracket</td><td><span class="tag pla">PETG</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_PETG_Leg-hinge-bracket_print-x2.stl" download>STL</a></td></tr><tr><td>Leg hinge knuckle</td><td><span class="tag pla">PETG</span></td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_PETG_Leg-hinge-knuckle_print-x4.stl" download>STL</a></td></tr><tr><td>Swivel yoke twin</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_PETG_Swivel-yoke-twin_print-x1.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter (mirrored)</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_TPU_Edge-bumper-quarter_print-x2.stl" download>STL</a></td></tr><tr><td>Foot cap</td><td><span class="tag tpu">TPU</span></td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_TPU_Foot-cap_print-x4.stl" download>STL</a></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <script>document.querySelectorAll("[data-dltab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-dltab]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll("[data-dl]").forEach(s=>s.hidden=s.dataset.dl!==b.dataset.dltab)});</script>
+<!-- DL:END -->
   <h3 style="margin:26px 0 10px">Into LightBurn in 4 steps</h3>
   <ol class="steps">
     <li><b>Open it.</b> Drag the .svg onto LightBurn (or <i>File → Import</i>). It lands at real size because the file is in millimetres.</li>
