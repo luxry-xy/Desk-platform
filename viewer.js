@@ -88,11 +88,8 @@ const legR = pivot(trayNode, O, new THREE.Vector3(XA, TY, ZA));
 const baseNode = new THREE.Group(); rig.add(baseNode);
 baseNode.position.set(DESK.x - 650, DESK.y - TY, 0);
 const fixed = new THREE.Group(); rig.add(fixed);
-const cradleNode = new THREE.Group(); rig.add(cradleNode);
-// stand the HDMI cradle on the shelf against the wall
-cradleNode.rotation.z = Math.PI; cradleNode.position.set(-720, -300, -128);
 
-const HOLDERS = { clamp: fixed, yoke: swivel, lower: shoulder, upper: elbow, tray: trayNode, legL, legR, base: baseNode, cradle: cradleNode };
+const HOLDERS = { clamp: fixed, yoke: swivel, lower: shoulder, upper: elbow, tray: trayNode, legL, legR, base: baseNode };
 const JOINT_OF = { yoke: "sw", lower: "sh", upper: "el", tray: "wr", legL: "leg", legR: "leg" };
 
 const loader = new GLTFLoader();

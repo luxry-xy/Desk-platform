@@ -308,7 +308,7 @@ def export(design):
         tray(True, False); info["base"] = desk_base()
     else:
         tray(False, True); info["legs"] = fold_legs()
-    cradle()
+    # HDMI cradle left out of the web model
     scene = trimesh.Scene()
     for grp, items in meshes.items():
         bycol = {}
