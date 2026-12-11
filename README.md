@@ -1,8 +1,8 @@
-# Desk Platform: Twin Laptop Arm + Mini Desk
+# Laptop Arm + Mini Desk
 
-## [▶ Open the website](https://luxry-xy.github.io/Desk-platform/)
+## [▶ Open the website](https://luxry-xy.github.io/laptop-arm/)
 
-[![Click to open the interactive 3D model](docs/preview.png)](https://luxry-xy.github.io/Desk-platform/)
+[![Click to open the interactive 3D model](docs/preview.png)](https://luxry-xy.github.io/laptop-arm/)
 
 Move the arm in 3D, press **Start** to watch it go from arm mode to mini desk, and download every part to laser cut or 3D print.
 
