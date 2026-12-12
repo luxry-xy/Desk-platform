@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laptop Arm + Mini Desk Build Guide</title>
-<meta name="description" content="Everything to laser cut, 3D print and buy for the DIY friction laptop arm that clamps to a shelf board.">
+<meta name="description" content="A DIY twin friction laptop arm and mini desk you can resize, then laser cut and 3D print.">
 <style>
   :root {
     --bg: #fafaf8;
@@ -46,10 +46,6 @@
   .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
   .stat b { display: block; font-size: 26px; letter-spacing: -.02em; }
   .stat span { color: var(--muted); font-size: 13px; }
-  .figure { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-top: 18px; }
-  .figure svg { width: 100%; height: auto; display: block; }
-  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 15px; }
   th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; background: color-mix(in srgb, var(--card) 70%, var(--line)); }
@@ -98,21 +94,9 @@
   .v-row output { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
   .viewer:not(.is-d2) .d2only { display: none; }
   @media (max-width: 720px) { .v-canvas { height: 380px; } .v-sliders { grid-template-columns: 1fr; } .v-row { grid-template-columns: 120px 1fr 44px; } }
-  .dltabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; margin-bottom: 14px; }
-  .dltabs button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
-  .dltabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-  .dlhead { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-  .bigdl { display: block; text-align: center; font-weight: 600; text-decoration: none; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); }
-  .bigdl:hover { opacity: .88; }
   .tiny { font-size: 13px; color: var(--muted); margin: 10px 0 12px; }
   .tiny a { color: var(--ink); font-weight: 600; }
   .muted { color: var(--muted); }
-  table.dltab { font-size: 14px; }
-  table.dltab td, table.dltab th { padding: 8px 10px; }
-  td.get { white-space: nowrap; text-align: right; }
-  td.get a { display: inline-block; font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin-left: 4px; }
-  td.get a:hover { border-color: var(--ink); }
-  .dlset[hidden] { display: none; }
   footer { padding: 60px 0 40px; color: var(--muted); font-size: 14px; }
   @media (max-width: 720px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -120,22 +104,78 @@
     .kv { grid-template-columns: 120px 1fr; }
     header.hero { padding-top: 48px; }
   }
+
+  .v-seg, .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 6px 13px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .sizes { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+  .sizes-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  legend { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .sz { display: grid; grid-template-columns: minmax(120px, 1fr) 1.2fr 104px; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .sz-l { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .sz-l small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .sz input[type=range] { width: 100%; accent-color: var(--tpu); }
+  .sz-n { display: flex; align-items: center; gap: 4px; }
+  .sz-n input { width: 72px; font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .sz-n i { font-style: normal; font-size: 12px; color: var(--muted); }
+  .checks-card { position: sticky; top: 64px; }
+  #checks { list-style: none; margin: 10px 0 0; padding: 0; }
+  .ck { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+  .ck b { display: block; }
+  .ck span { color: var(--muted); }
+  .ck-i { width: 22px; height: 22px; border-radius: 50%; display: grid !important; place-items: center; font-size: 12px; color: #fff; margin-top: 1px; }
+  .ck.ok .ck-i { background: #2f8f4e; } .ck.info .ck-i { background: #6b7280; } .ck.warn .ck-i { background: #d99a00; } .ck.stop .ck-i { background: var(--tpu); }
+  .ck-summary { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; color: #fff; }
+  .ck-summary.ok { background: #2f8f4e; } .ck-summary.warn { background: #d99a00; } .ck-summary.stop { background: var(--tpu); }
+  .ck-inline.stop { color: var(--tpu); font-weight: 600; font-size: 13px; }
+  .parts-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .pcard { margin-bottom: 14px; }
+  .pcard-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pcard-top h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+  .sheetbar { font-size: 13px; color: var(--muted); margin: 4px 0 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .sheet { white-space: nowrap; color: var(--ink); font-weight: 600; }
+  td.get { white-space: nowrap; text-align: right; }
+  td.get button, .sheet button { font: inherit; font-size: 12px; font-weight: 700; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin-left: 4px; cursor: pointer; }
+  td.get button:hover, .sheet button:hover { border-color: var(--ink); }
+  .pnote { font-size: 13px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .tag.opt { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .toggle { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .guide { display: grid; grid-template-columns: 1.25fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .a-canvas { position: relative; min-height: 380px; background: linear-gradient(#f6f4ef, #ebe7de); touch-action: none; }
+  .a-canvas canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+  .a-side { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .a-count { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .a-title { font-size: 22px; letter-spacing: -.02em; margin: 0; }
+  .a-text { margin: 0; flex: 1; }
+  .a-nav { display: flex; gap: 8px; }
+  .a-nav .btn { flex: 1; }
+  .a-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .a-dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; background: var(--line); cursor: pointer; }
+  .a-dots button[aria-current="step"] { background: var(--tpu); width: 26px; border-radius: 6px; }
+  .a-legend { font-size: 12px; color: var(--muted); }
+  .safety { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .safety .card h3 { display: flex; gap: 8px; align-items: center; }
+  .verdict { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; background: #d99a00; }
+  .verdict.no { background: var(--tpu); } .verdict.yes { background: #2f8f4e; }
+  body:not(.is-d2) .d2only { display: none; }
+  @media (max-width: 820px) { .sizes, .guide, .safety { grid-template-columns: 1fr; } .checks-card { position: static; } .a-canvas { min-height: 300px; } .sz { grid-template-columns: 1fr 104px; } .sz input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="viewer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","fflate":"https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"}}</script>
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
 
 <header class="hero wrap">
-  <div class="eyebrow">Build guide · Laser cut + 3D print</div>
+  <div class="eyebrow">Build guide · Laser cut + 3D print · Every size adjustable</div>
   <h1>Laptop Arm + Mini Desk</h1>
-  <p class="lead">One tray, two modes. <b>Arm mode:</b> a twin friction arm clamps to a 1/2″ shelf board and holds the laptop in the air; loosen a knob, move it, tighten it. <b>Desk mode:</b> loosen the two wrist knobs and lift the tray off for a 6.5″ mini desk. Pick your build: <b>Design 1</b> drops the tray onto a separate leg base, <b>Design 2</b> has legs built into the tray that fold flat underneath. Plus a snug cradle for the UGREEN CM511 HDMI hub.</p>
-  <div class="stats">
-    <div class="stat"><b>2</b><span>Designs to choose from</span></div>
-    <div class="stat"><b>15 × 9.25″</b><span>Tray</span></div>
-    <div class="stat"><b>3–4 sheets</b><span>1/4″ plywood, 20 × 12″</span></div>
-    <div class="stat"><b>2 arms</b><span>Twin arm for stiffness</span></div>
-  </div>
+  <p class="lead">One tray, two modes. <b>Arm mode:</b> a twin friction arm clamps to a shelf board and holds the laptop in the air; loosen a knob, move it, tighten it. <b>Desk mode:</b> lift the tray off for a mini desk. <b>Design 1</b> drops the tray onto a separate base, <b>Design 2</b> has legs built into the tray that fold flat underneath. Change the sizes below and every file updates to match.</p>
+  <div class="stats" id="stats"></div>
 
   <div id="viewer" class="viewer">
     <div class="v-top">
@@ -152,7 +192,7 @@
       <div class="v-loading">Loading 3D model…</div>
       <div class="v-caption" aria-live="polite"></div>
     </div>
-    <div class="v-help">Drag a part to move its joint · drag empty space to orbit · scroll or pinch to zoom. Joint limits match the Onshape assembly.</div>
+    <div class="v-help">Drag a part to move its joint · drag empty space to orbit · scroll or pinch to zoom. Joint limits match the real build.</div>
     <div class="v-sliders"></div>
     <noscript><p class="sub">The 3D viewer needs JavaScript.</p></noscript>
   </div>
@@ -160,22 +200,40 @@
 
 <nav class="toc"><div class="wrap">
   <a href="#viewer">3D</a>
+  <a href="#sizes">Sizes</a>
   <a href="#designs">Designs</a>
-  <a href="#laser">Laser cut</a>
-  <a href="#print">3D print</a>
+  <a href="#parts">Parts &amp; files</a>
   <a href="#settings">Print settings</a>
   <a href="#hardware">Hardware</a>
   <a href="#assembly">Assembly</a>
   <a href="#modes">Modes</a>
-  <a href="#downloads">Downloads</a>
-  <a href="#files">Onshape</a>
+  <a href="#safety">Precautions</a>
 </div></nav>
 
 <main class="wrap">
 
+<section id="sizes">
+  <h2>Sizes</h2>
+  <p class="sub">Drag or type. The 3D model, the precautions, the parts list and every download update as you go. Your sizes are saved in this browser.</p>
+  <div class="sizes">
+    <div class="card">
+      <div class="sizes-head">
+        <div class="seg" role="group" aria-label="Units"><button data-unit="in">inches</button><button data-unit="mm">mm</button></div>
+        <button class="btn" data-reset-sizes>Back to original sizes</button>
+      </div>
+      <div id="size-fields"></div>
+    </div>
+    <div class="card checks-card">
+      <div class="sizes-head"><h3 style="margin:0">Precautions for these sizes</h3><span class="ck-summary"></span></div>
+      <ul id="checks"></ul>
+      <p class="pnote" style="margin-top:10px">Load numbers are rough estimates for hand-tight knobs and rubber washers. Always test with something light first.</p>
+    </div>
+  </div>
+</section>
+
 <section id="designs">
   <h2>Pick a design</h2>
-  <p class="sub">Both use the same twin arm, shelf clamp, tray and HDMI cradle. Only the desk-mode legs differ.</p>
+  <p class="sub">Both use the same twin arm, shelf clamp and tray. Only the desk-mode legs differ. Switch with the buttons on the 3D model.</p>
   <div class="grid2">
     <div class="card">
       <h3>Design 1 · Separate desk base</h3>
@@ -183,7 +241,6 @@
         <li>Lift the tray off the arm and set it on a separate leg frame.</li>
         <li>Simplest to build, no extra hinges.</li>
         <li>The base needs a spot on your desk when it isn't in use.</li>
-        <li>4 laser sheets (sheet 4 is one guardrail, so an offcut works).</li>
       </ul>
     </div>
     <div class="card">
@@ -192,58 +249,35 @@
         <li>Two leg frames hinge under the tray and fold flat for arm mode.</li>
         <li>Lift the tray off and swing the legs down. Nothing else to store.</li>
         <li>Each leg hinge has a friction knob that holds it folded or open.</li>
-        <li>3 laser sheets, plus a few more prints (hinges + 4 small knobs).</li>
+        <li>A few more prints (hinges + 4 small knobs).</li>
       </ul>
     </div>
   </div>
   <p class="note"><b>Why two arms?</b> One arm lets the tray twist and sag at the joints. Two arms side by side, tied together with rungs, spread the laptop's weight over twice the friction joints and stop the tray from rocking. The swivel still turns as one piece.</p>
 </section>
 
-<section id="laser">
-  <h2>Laser cut</h2>
-  <p class="sub">1/4″ (6.35 mm) plywood, 20 × 12″ sheets. Same parts in both designs unless marked.</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Qty</th><th>Part</th><th>Size (mm)</th><th>Notes</th></tr></thead>
-    <tbody>
-      <tr><td class="qty">1</td><td><b>Tray plate</b></td><td class="dim">381 × 235</td><td>Hex vents and all the tab slots. Design 1 has 4 slots for the base; Design 2 has 8 small screw holes for the leg hinges.</td></tr>
-      <tr><td class="qty">4</td><td><b>Tray fin layer</b></td><td class="dim">90 × 80</td><td>Glue in pairs: one fin per arm. The open slot drops over the wrist bolt so the tray lifts off.</td></tr>
-      <tr><td class="qty">2</td><td><b>Guardrail</b></td><td class="dim">201 × 37</td><td>Left + right, long 0.5″ cable slot.</td></tr>
-      <tr><td class="qty">1</td><td><b>Back rail</b></td><td class="dim">353 × 26</td><td>New: 20 mm border along the back so the laptop can't slide off. 50 mm notch in the middle for the charger cable.</td></tr>
-      <tr><td class="qty">1</td><td><b>Front lip</b></td><td class="dim">200 × 16</td><td>Stops the laptop sliding forward when the tray tilts.</td></tr>
-      <tr><td class="qty">4</td><td><b>Lower arm layer</b></td><td class="dim">250 × 30</td><td>Glue in pairs: two 1/2″ thick lower arms.</td></tr>
-      <tr><td class="qty">1</td><td><b>Lower arm rung</b></td><td class="dim">116 × 30</td><td>Ties the two lower arms together near the shoulder.</td></tr>
-      <tr><td class="qty">2 + 2</td><td><b>Upper arm plate</b> (outer + inner)</td><td class="dim">250 × 30</td><td>Each pair sandwiches one lower arm and one fin. The inner plates have the rung slot.</td></tr>
-      <tr><td class="qty">4</td><td><b>Upper arm spacer layer</b></td><td class="dim">60 × 30</td><td>Glued between each pair of upper plates at the middle.</td></tr>
-      <tr><td class="qty">1</td><td><b>Upper arm rung</b></td><td class="dim">95 × 30</td><td>Ties the two upper arms together near the wrist.</td></tr>
-      <tr><td class="qty">4</td><td><b>Clamp layer, outer</b></td><td class="dim">155 × 70</td><td>Glued with the 2 inner layers into a 1.5″ thick C-clamp for a 1/2″ shelf board.</td></tr>
-      <tr><td class="qty">2</td><td><b>Clamp layer, inner</b></td><td class="dim">155 × 70</td><td>Comes out in pieces: the gaps form the bolt channels and the M6 nut pocket.</td></tr>
-      <tr><td class="qty">2</td><td><b>Desk base side</b> · Design 1</td><td class="dim">205 × 162</td><td>Mini-desk legs. Top tabs drop into the tray; not glued to it.</td></tr>
-      <tr><td class="qty">1</td><td><b>Desk base brace</b> · Design 1</td><td class="dim">327 × 45</td><td>Glued between the two sides.</td></tr>
-      <tr><td class="qty">2</td><td><b>Folding leg</b> · Design 2</td><td class="dim">205 × 136</td><td>Frame with a big window. Two small top tabs glue into the printed hinge knuckles.</td></tr>
-      <tr><td class="qty">1</td><td><b>HDMI cradle back</b></td><td class="dim">130 × 57</td><td>2 screw holes; screws to the shelf upright.</td></tr>
-      <tr><td class="qty">2</td><td><b>HDMI cradle spacer</b></td><td class="dim">130 × 19</td><td>Forms the 12.7 mm pocket around the hub.</td></tr>
-      <tr><td class="qty">1</td><td><b>HDMI cradle front</b></td><td class="dim">130 × 36</td><td>Lips hold the hub; USB ports stay open on top.</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note"><b>Cut one test piece first.</b> “1/4 inch” plywood is often really 5.5–6.0 mm. Check that a fin tab fits the tray slot before cutting the full sheets.</p>
-</section>
-
-<section id="print">
-  <h2>3D print</h2>
-  <p class="sub">PETG for the parts that take load, TPU for the soft edges.</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Qty</th><th>Part</th><th>Filament</th><th>Size (mm)</th><th>Notes</th></tr></thead>
-    <tbody>
-      <tr><td class="qty">7</td><td><b>Knob, M8</b></td><td><span class="tag pla">PETG</span></td><td class="dim">Ø40 × 14</td><td>Swivel + shoulder, elbow and wrist on both arms. An M8 nut presses into the hex pocket.</td></tr>
-      <tr><td class="qty">1</td><td><b>Knob, M6</b></td><td><span class="tag pla">PETG</span></td><td class="dim">Ø36 × 14</td><td>Clamp screw. The M6 bolt head presses into the hex pocket.</td></tr>
-      <tr><td class="qty">1</td><td><b>Swivel yoke (twin)</b></td><td><span class="tag pla">PETG</span></td><td class="dim">137 × 50 × 63</td><td>Carries both lower arms. Countersunk for the flat-head swivel bolt.</td></tr>
-      <tr><td class="qty">2 + 2</td><td><b>Edge bumper</b> (normal + mirrored)</td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">193 × 120 × 11</td><td>The 4 quarters wrap the tray edge.</td></tr>
-      <tr><td class="qty">4</td><td><b>Foot cap</b></td><td><span class="tag tpu">TPU 95A</span></td><td class="dim">12 × 43 × 15</td><td>Push onto the bottom ends of the legs. Print open end up.</td></tr>
-      <tr><td class="qty">4</td><td><b>Leg hinge knuckle</b> · Design 2</td><td><span class="tag pla">PETG</span></td><td class="dim">Ø18 × 16</td><td>Glue onto the leg top tabs. Print standing up.</td></tr>
-      <tr><td class="qty">2 + 2</td><td><b>Leg hinge bracket</b> (normal + mirrored) · Design 2</td><td><span class="tag pla">PETG</span></td><td class="dim">28 × 28 × 40</td><td>Bolts under the tray. The outer wall stops the leg at straight down.</td></tr>
-      <tr><td class="qty">4</td><td><b>Knob, M5</b> · Design 2</td><td><span class="tag pla">PETG</span></td><td class="dim">Ø24 × 14</td><td>Friction knob on each leg hinge.</td></tr>
-    </tbody>
-  </table></div>
+<section id="parts">
+  <h2>Parts &amp; files</h2>
+  <p class="sub">Made for <b class="cur-design"></b> at your sizes. Laser parts go to the laser cutter (LightBurn), printed parts go to your slicer (Bambu Studio, PrusaSlicer, Cura, Orca). Each row downloads just that part; the zip buttons grab everything.</p>
+  <div class="parts-head"><span class="ck-summary"></span><label class="toggle"><input type="checkbox" id="cradle-toggle"> Include the optional HDMI hub cradle</label></div>
+  <div class="card pcard">
+    <div class="pcard-top"><h3><span class="tag wood">Laser cut</span> 1/4″ plywood · SVG for LightBurn, DXF for anything else</h3><button class="btn primary" data-zip="laser">All laser files (.zip)</button></div>
+    <div class="sheetbar">Whole sheets, laid out for your bed: <span id="sheet-links"></span></div>
+    <div class="tablewrap"><table><thead><tr><th>Qty</th><th>Part</th><th>Size</th><th></th></tr></thead><tbody id="laser-rows"></tbody></table></div>
+  </div>
+  <div class="card pcard">
+    <div class="pcard-top"><h3><span class="tag pla">3D print</span> STL, already sitting flat</h3><button class="btn primary" data-zip="print">All print files (.zip)</button></div>
+    <div class="tablewrap"><table><thead><tr><th>Qty</th><th>Part</th><th>Filament</th><th>Size</th><th></th></tr></thead><tbody id="print-rows"></tbody></table></div>
+  </div>
+  <p class="note"><b>Cut one test piece first.</b> Cut a tray fin layer and check its tab fits the tray slot before cutting everything. If it's loose or tight, set your measured plywood thickness in <a href="#sizes">Sizes</a> and download again.</p>
+  <h3 style="margin:26px 0 10px">Into LightBurn in 4 steps</h3>
+  <ol class="steps">
+    <li><b>Open it.</b> Drag the .svg onto LightBurn (or <i>File → Import</i>). It lands at real size because the file is in millimetres.</li>
+    <li><b>Check the layer.</b> Every line is black, so it all goes on layer <b>00</b>. Set that layer's mode to <b>Line</b> (cut).</li>
+    <li><b>Set cut settings for 1/4″ plywood.</b> Start from your laser's plywood preset (e.g. a 40 W CO2 is often around 8–10 mm/s at 70–80%, 1–2 passes) and adjust after a test.</li>
+    <li><b>Test, then cut.</b> Cut one small part first and check it fits. Then run the full sheet.</li>
+  </ol>
+  <p class="note">The sheet layouts already fit the laser bed size you entered in <b>Sizes</b>.</p>
 </section>
 
 <section id="settings">
@@ -299,14 +333,14 @@
   <h2>Hardware &amp; supplies</h2>
   <p class="sub">Tick things off as you get them.</p>
   <div class="card" id="checklist">
-    <label class="check"><input type="checkbox" data-k="b1"><span>Four (Design 1) or three (Design 2) 20 × 12″ sheets of 1/4″ plywood</span></label>
+    <label class="check"><input type="checkbox" data-k="b1"><span>1/4″ plywood: the number of sheets for your sizes is shown at the top (“sheets on your laser bed”)</span></label>
     <label class="check"><input type="checkbox" data-k="b2"><span>6 × M8 × 40 mm hex bolts, ISO 4017 (shoulder, elbow, wrist on both arms)</span></label>
     <label class="check"><input type="checkbox" data-k="b3"><span>1 × M8 × 45 mm countersunk (flat-head) bolt, ISO 10642 (swivel)</span></label>
     <label class="check"><input type="checkbox" data-k="b4"><span>7 × M8 nuts, ISO 4032 (pressed into the knobs)</span></label>
     <label class="check"><input type="checkbox" data-k="b5"><span>13 × M8 flat washers (ISO 7089, Ø16) and 12 × 1 mm rubber or cork washers (Ø20, M8 hole)</span></label>
     <label class="check"><input type="checkbox" data-k="b6"><span>1 × M6 × 40 mm hex bolt + 1 × M6 nut (clamp screw)</span></label>
     <label class="check"><input type="checkbox" data-k="b7"><span>Design 2 only: 4 × M5 × 35 hex bolts, 4 × M5 nuts, 8 × M5 washers, 8 × 1 mm rubber washers (M5), 8 × M3 × 12 flat-head bolts + nuts</span></label>
-    <label class="check"><input type="checkbox" data-k="b8"><span>2 × #6 wood screws, about 1-1/4″ (HDMI cradle)</span></label>
+    <label class="check"><input type="checkbox" data-k="b8"><span>Optional: 2 × #6 wood screws, about 1-1/4″ (HDMI cradle)</span></label>
     <label class="check"><input type="checkbox" data-k="b9"><span>PETG (~150 g, Design 2 ~200 g) and TPU 95A (~150 g)</span></label>
     <label class="check"><input type="checkbox" data-k="b10"><span>Wood glue, clamps, 220-grit sandpaper</span></label>
   </div>
@@ -314,22 +348,18 @@
 
 <section id="assembly">
   <h2>Assembly</h2>
-  <p class="sub">An afternoon, plus glue drying time.</p>
-  <ol class="steps">
-    <li><b>Test fit.</b> Push a fin tab into the tray slot. Snug is good.</li>
-    <li><b>Glue the clamp.</b> Stack: outer, outer, inner, inner, outer, outer. Drop the M6 nut into its pocket in the inner layers first, and line the inner pieces up with the outer edges. Clamp overnight.</li>
-    <li><b>Glue the arms.</b> Lower arm layers in pairs, fin layers in pairs. Slide the lower rung through both lower arms and glue. Glue a spacer pair between each pair of upper plates, then glue the upper rung through the two inner plates. Keep a lower arm between each pair of plates while it dries so the gaps come out right.</li>
-    <li><b>Build the tray.</b> Glue both fins (open slots pointing down), both guardrails, the back rail and the front lip into the tray plate. Press the 4 TPU bumper pieces onto the edge.</li>
-    <li><b>Design 1: build the desk base.</b> Slide the brace's end tabs through the two sides and glue. Push a TPU foot cap onto each end. Don't glue the top tabs: they just drop into the tray.</li>
-    <li><b>Design 2: fit the folding legs.</b> Glue a knuckle onto each leg top tab and push foot caps onto the bottom ends. Bolt the 4 brackets under the tray with the M3 flat-heads (mirrored ones on the left). At each hinge: M5 bolt, washer, bracket ear, rubber washer, knuckle, rubber washer, bracket ear, washer, M5 knob.</li>
-    <li><b>Prep the knobs.</b> Press a nut into every knob, and the M6 bolt head into the M6 knob.</li>
-    <li><b>Clamp it on.</b> Slide the clamp onto the shelf board, opening toward the board. Screw the M6 knob bolt up until it bites the board.</li>
-    <li><b>Swivel.</b> Drop the flat-head M8 bolt down through the yoke and the clamp's front jaw. Add a washer and an M8 knob underneath.</li>
-    <li><b>Shoulder, elbow, wrist (both arms).</b> At each joint: bolt from the inside, steel washer, plate or yoke ear, 1 mm rubber washer, the part in the middle, 1 mm rubber washer, plate or ear, steel washer, knob on the outside. The design leaves a 1 mm gap at every joint for those rubber washers. The wrist bolts stay in the upper arms; the fin slots drop over them.</li>
-    <li><b>Adjust.</b> Loosen a knob, move, tighten. Work both knobs of a joint together. Snug everything before the laptop goes on.</li>
-    <li><b>HDMI cradle.</b> Glue back → spacer → spacer → front. Screw it to the shelf upright, then drop the hub in, USB ports up.</li>
-  </ol>
-  <p class="note"><b>Weight limit:</b> built for one laptop (about 1.5 kg). Don't lean on the tray, and re-snug the knobs every so often.</p>
+  <p class="sub">An afternoon, plus glue drying time. Click through the steps: new parts are in colour, parts from earlier steps are faded. Drag the picture to look around.</p>
+  <div class="guide" id="assembly-guide" tabindex="0">
+    <div class="a-canvas"></div>
+    <div class="a-side">
+      <div class="a-count"></div>
+      <h3 class="a-title"></h3>
+      <p class="a-text"></p>
+      <div class="a-dots" role="group" aria-label="Steps"></div>
+      <div class="a-nav"><button class="btn" data-prev>← Back</button><button class="btn primary" data-next>Next step →</button></div>
+      <div class="a-legend">Tip: use the ← → arrow keys.</div>
+    </div>
+  </div>
 </section>
 
 <section id="modes">
@@ -356,85 +386,58 @@
   </div>
 </section>
 
-<section id="downloads">
-  <h2>Downloads</h2>
-  <p class="sub">Pick your design, then grab files one part at a time or everything in one zip. Laser parts go to the laser cutter, printed parts go to the 3D printer. The number after × is how many to make.</p>
-<!-- DL:START (generated by tools/make_downloads.py) -->
-  <div class="dltabs" role="group" aria-label="Design">
-    <button data-dltab="1" aria-pressed="true">Design 1 · desk base</button>
-    <button data-dltab="2" aria-pressed="false">Design 2 · folding legs</button>
-  </div>
-  <div class="dlset" data-dl="1">
-    <div class="grid2">
-      <div class="card">
-        <div class="dlhead"><span class="tag wood">Laser cut</span><span>LightBurn · 1/4″ plywood</span></div>
-        <a class="bigdl" href="files/Design1-laser.zip" download>Download all laser files (.zip)</a>
-        <p class="tiny">SVG opens at real size in LightBurn. DXF is for any other laser or CAM software. Full 4-sheet layouts: <a href="files/D1_Laser-Sheet-1.svg" download>Sheet 1</a> <a href="files/D1_Laser-Sheet-2.svg" download>Sheet 2</a> <a href="files/D1_Laser-Sheet-3.svg" download>Sheet 3</a> <a href="files/D1_Laser-Sheet-4.svg" download>Sheet 4</a> <span class="muted">(SVG; DXF is in the zip)</span></p>
-        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Cut</th><th></th></tr></thead><tbody>
-          <tr><td>Back rail</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Back-rail_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Back-rail_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Clamp layer inner</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Clamp-layer-inner_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Clamp-layer-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Clamp layer outer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Clamp-layer-outer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Clamp-layer-outer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Desk base brace</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Desk-base-brace_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Desk-base-brace_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Desk base side</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Desk-base-side_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Desk-base-side_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Front lip</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Front-lip_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Front-lip_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Guardrail</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Guardrail_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Guardrail_cut-x2.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle back</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_HDMI-cradle-back_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_HDMI-cradle-back_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle front</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_HDMI-cradle-front_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_HDMI-cradle-front_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle spacer</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_HDMI-cradle-spacer_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_HDMI-cradle-spacer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Lower arm layer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Lower-arm-layer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Lower-arm-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Lower arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Lower-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Lower-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Tray fin layer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Tray-fin-layer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Tray-fin-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Tray plate</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Tray-plate_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Tray-plate_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate inner</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-plate-inner_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-plate-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate outer</td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-plate-outer_cut-x2.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-plate-outer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm spacer layer</td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_Laser_Upper-arm-spacer-layer_cut-x4.svg" download>SVG</a> <a href="files/Design1-parts/D1_Laser_Upper-arm-spacer-layer_cut-x4.dxf" download>DXF</a></td></tr>
-        </tbody></table></div>
-      </div>
-      <div class="card">
-        <div class="dlhead"><span class="tag pla">3D print</span><span>Bambu Studio · PrusaSlicer · Cura · Orca</span></div>
-        <a class="bigdl" href="files/Design1-print.zip" download>Download all print files (.zip)</a>
-        <p class="tiny">STL, millimetres, already sitting flat in the print orientation. Drag into your slicer. Settings are in <a href="#settings">Print settings</a>.</p>
-        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Material</th><th>Print</th><th></th></tr></thead><tbody>
-          <tr><td>Knob M6</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_PETG_Knob-M6_print-x1.stl" download>STL</a></td></tr><tr><td>Knob M8</td><td><span class="tag pla">PETG</span></td><td class="qty">×7</td><td class="get"><a href="files/Design1-parts/D1_PETG_Knob-M8_print-x7.stl" download>STL</a></td></tr><tr><td>Swivel yoke twin</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design1-parts/D1_PETG_Swivel-yoke-twin_print-x1.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter (mirrored)</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design1-parts/D1_TPU_Edge-bumper-quarter_print-x2.stl" download>STL</a></td></tr><tr><td>Foot cap</td><td><span class="tag tpu">TPU</span></td><td class="qty">×4</td><td class="get"><a href="files/Design1-parts/D1_TPU_Foot-cap_print-x4.stl" download>STL</a></td></tr>
-        </tbody></table></div>
-      </div>
-    </div>
-  </div>
-  <div class="dlset" data-dl="2" hidden>
-    <div class="grid2">
-      <div class="card">
-        <div class="dlhead"><span class="tag wood">Laser cut</span><span>LightBurn · 1/4″ plywood</span></div>
-        <a class="bigdl" href="files/Design2-laser.zip" download>Download all laser files (.zip)</a>
-        <p class="tiny">SVG opens at real size in LightBurn. DXF is for any other laser or CAM software. Full 3-sheet layouts: <a href="files/D2_Laser-Sheet-1.svg" download>Sheet 1</a> <a href="files/D2_Laser-Sheet-2.svg" download>Sheet 2</a> <a href="files/D2_Laser-Sheet-3.svg" download>Sheet 3</a> <span class="muted">(SVG; DXF is in the zip)</span></p>
-        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Cut</th><th></th></tr></thead><tbody>
-          <tr><td>Back rail</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Back-rail_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Back-rail_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Clamp layer inner</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Clamp-layer-inner_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Clamp-layer-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Clamp layer outer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Clamp-layer-outer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Clamp-layer-outer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Folding leg</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Folding-leg_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Folding-leg_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Front lip</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Front-lip_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Front-lip_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Guardrail</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Guardrail_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Guardrail_cut-x2.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle back</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_HDMI-cradle-back_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_HDMI-cradle-back_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle front</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_HDMI-cradle-front_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_HDMI-cradle-front_cut-x1.dxf" download>DXF</a></td></tr><tr><td>HDMI cradle spacer</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_HDMI-cradle-spacer_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_HDMI-cradle-spacer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Lower arm layer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Lower-arm-layer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Lower-arm-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Lower arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Lower-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Lower-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Tray fin layer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Tray-fin-layer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Tray-fin-layer_cut-x4.dxf" download>DXF</a></td></tr><tr><td>Tray plate</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Tray-plate_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Tray-plate_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate inner</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-plate-inner_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-plate-inner_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm plate outer</td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-plate-outer_cut-x2.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-plate-outer_cut-x2.dxf" download>DXF</a></td></tr><tr><td>Upper arm rung</td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-rung_cut-x1.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-rung_cut-x1.dxf" download>DXF</a></td></tr><tr><td>Upper arm spacer layer</td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_Laser_Upper-arm-spacer-layer_cut-x4.svg" download>SVG</a> <a href="files/Design2-parts/D2_Laser_Upper-arm-spacer-layer_cut-x4.dxf" download>DXF</a></td></tr>
-        </tbody></table></div>
-      </div>
-      <div class="card">
-        <div class="dlhead"><span class="tag pla">3D print</span><span>Bambu Studio · PrusaSlicer · Cura · Orca</span></div>
-        <a class="bigdl" href="files/Design2-print.zip" download>Download all print files (.zip)</a>
-        <p class="tiny">STL, millimetres, already sitting flat in the print orientation. Drag into your slicer. Settings are in <a href="#settings">Print settings</a>.</p>
-        <div class="tablewrap"><table class="dltab"><thead><tr><th>Part</th><th>Material</th><th>Print</th><th></th></tr></thead><tbody>
-          <tr><td>Knob M5</td><td><span class="tag pla">PETG</span></td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_PETG_Knob-M5_print-x4.stl" download>STL</a></td></tr><tr><td>Knob M6</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_PETG_Knob-M6_print-x1.stl" download>STL</a></td></tr><tr><td>Knob M8</td><td><span class="tag pla">PETG</span></td><td class="qty">×7</td><td class="get"><a href="files/Design2-parts/D2_PETG_Knob-M8_print-x7.stl" download>STL</a></td></tr><tr><td>Leg hinge bracket (mirrored)</td><td><span class="tag pla">PETG</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_PETG_Leg-hinge-bracket-MIRRORED_print-x2.stl" download>STL</a></td></tr><tr><td>Leg hinge bracket</td><td><span class="tag pla">PETG</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_PETG_Leg-hinge-bracket_print-x2.stl" download>STL</a></td></tr><tr><td>Leg hinge knuckle</td><td><span class="tag pla">PETG</span></td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_PETG_Leg-hinge-knuckle_print-x4.stl" download>STL</a></td></tr><tr><td>Swivel yoke twin</td><td><span class="tag pla">PETG</span></td><td class="qty">×1</td><td class="get"><a href="files/Design2-parts/D2_PETG_Swivel-yoke-twin_print-x1.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter (mirrored)</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_TPU_Edge-bumper-quarter-MIRRORED_print-x2.stl" download>STL</a></td></tr><tr><td>Edge bumper quarter</td><td><span class="tag tpu">TPU</span></td><td class="qty">×2</td><td class="get"><a href="files/Design2-parts/D2_TPU_Edge-bumper-quarter_print-x2.stl" download>STL</a></td></tr><tr><td>Foot cap</td><td><span class="tag tpu">TPU</span></td><td class="qty">×4</td><td class="get"><a href="files/Design2-parts/D2_TPU_Foot-cap_print-x4.stl" download>STL</a></td></tr>
-        </tbody></table></div>
-      </div>
-    </div>
-  </div>
-  <script>document.querySelectorAll("[data-dltab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-dltab]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll("[data-dl]").forEach(s=>s.hidden=s.dataset.dl!==b.dataset.dltab)});</script>
-<!-- DL:END -->
-  <h3 style="margin:26px 0 10px">Into LightBurn in 4 steps</h3>
-  <ol class="steps">
-    <li><b>Open it.</b> Drag the .svg onto LightBurn (or <i>File → Import</i>). It lands at real size because the file is in millimetres.</li>
-    <li><b>Check the layer.</b> Every line is black, so it all goes on layer <b>00</b>. Set that layer's mode to <b>Line</b> (cut).</li>
-    <li><b>Set cut settings for 1/4″ plywood.</b> Start from your laser's plywood preset (e.g. a 40 W CO2 is often around 8–10 mm/s at 70–80%, 1–2 passes) and adjust after a test.</li>
-    <li><b>Test, then cut.</b> Cut one small part first and check it fits. Then run the full sheet.</li>
-  </ol>
-  <p class="note">Bed smaller than 20 × 12″? Select a group of parts in LightBurn and cut them in batches; the parts are already separate shapes.</p>
-</section>
-
-<section id="files">
-  <h2>Onshape models</h2>
-  <p class="sub">Every part is its own feature, so you can open it and change its sizes. Shared sizes live in <i>DP 0 Settings</i>.</p>
-  <div class="grid2">
+<section id="safety">
+  <h2>Precautions</h2>
+  <p class="sub">The live checks in <a href="#sizes">Sizes</a> cover your exact numbers. These apply to every build.</p>
+  <div class="safety">
     <div class="card">
-      <h3>One document, two folders</h3>
-      <p style="margin:6px 0 10px"><a href="https://hallco.onshape.com/documents/8601fd2c75b1cdb9fc46f451" target="_blank" rel="noopener">Laptop Stand</a> (Hall County account)</p>
+      <h3>More than two arms side by side? <span class="verdict">Possible, not worth it</span></h3>
       <ul>
-        <li><b>Design 1 - Desk base</b> folder: <i>D1 Part Studio</i> + <i>D1 Assembly</i></li>
-        <li><b>Design 2 - Folding legs</b> folder: <i>D2 Part Studio</i> + <i>D2 Assembly</i></li>
+        <li>A third arm would have to sit in the middle, right where the rungs and the tray fins are. Those would all need redesigning.</li>
+        <li>Every arm has to line up perfectly on the same bolt line. Three or four arms usually bind: one joint ends up doing the work while the others rub.</li>
+        <li>It adds about 50% more holding power, but also more weight, more knobs, and more to loosen every time you move it.</li>
+        <li>Better options: shorten the arm, keep it more upright, or add a second rubber washer at each joint.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>How to use them</h3>
+      <h3>More than two arm sections? <span class="verdict no">Not recommended</span></h3>
       <ul>
-        <li><b>Edit a part:</b> double-click its feature (<i>DP 5 Tray plate</i>, <i>DP 8 Back rail</i>…) and change its sizes. <i>DP 15 Assembly groups</i> stays last.</li>
-        <li><b>Part names</b> start with LASER, PRINT PETG, PRINT TPU or BUY, so you know what each one is for.</li>
-        <li><b>Simulate:</b> open <i>D1 Assembly</i> or <i>D2 Assembly</i> and drag the tray or the arms. Joint limits: swivel ±90°, lower arm 10° down to 80° up, elbow fold up to 145°, wrist limited so the tray never passes through the arm. In Design 2 each leg hinge swings 0–90°.</li>
-        <li><b>Export a part:</b> expand a group in the Parts list, right-click a part → <i>Export</i>, or right-click a flat face → <i>Export as DXF</i>.</li>
+        <li>A third section adds a third joint that can sag, and the reach grows, so the shoulder has to hold even more.</li>
+        <li>Keeping the tray level gets harder: every move needs two or three joints adjusted.</li>
+        <li>If you need more reach, make the two sections longer here and watch the shoulder check. That's simpler and stiffer.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Longer arms <span class="verdict">Check the numbers</span></h3>
+      <ul>
+        <li>Every extra 10 cm of reach adds roughly a fifth more load on the shoulder with a typical laptop.</li>
+        <li>Long, thin plywood arms bounce when you type. Baltic birch is much stiffer than cheap ply.</li>
+        <li>Long parts may not fit your laser bed; the Sizes check will tell you.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>The shelf and the clamp <span class="verdict">Always</span></h3>
+      <ul>
+        <li>The arm levers on the shelf. A shelf resting loose on pins can tip. Screw it down, or clamp to a solid desk edge.</li>
+        <li>Clamp to the middle of a shelf span, not the overhanging end.</li>
+        <li>Re-snug the clamp knob after the first day; wood settles.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Using it <span class="verdict yes">Good habits</span></h3>
+      <ul>
+        <li>Built for one laptop. Don't lean on the tray or use it as a shelf for heavy things.</li>
+        <li>Hold the tray when you loosen a knob so it can't drop.</li>
+        <li>Mind your fingers at the elbow when folding: it closes like scissors.</li>
+        <li>Leave the vents uncovered so the laptop can breathe.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Materials <span class="verdict yes">Good habits</span></h3>
+      <ul>
+        <li>PETG for knobs and the yoke. PLA can creep under load and get soft in a hot room.</li>
+        <li>Measure your plywood and enter it in Sizes before cutting.</li>
+        <li>Rubber or cork washers at every joint. Bare wood on wood barely holds.</li>
       </ul>
     </div>
   </div>
@@ -442,7 +445,8 @@
 
 </main>
 
-<footer class="wrap">Twin Laptop Arm + Mini Desk (2 designs) · designed in Onshape · laser-cut plywood + PETG + TPU</footer>
+<footer class="wrap">Twin Laptop Arm + Mini Desk · laser-cut plywood + PETG + TPU</footer>
+
 
 <script>
   (function () {
