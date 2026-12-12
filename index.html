@@ -87,7 +87,7 @@
   .v-loading[hidden] { display: none; }
   .v-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6b6b6b; font-size: 14px; }
   .v-caption { position: absolute; left: 14px; bottom: 12px; right: 14px; pointer-events: none; font-size: 15px; font-weight: 600; color: #161616; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
-  .v-help { font-size: 13px; color: var(--muted); padding: 10px 14px 0; }
+  .v-help { font-size: 13px; color: var(--muted); }
   .v-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; padding: 10px 14px 16px; }
   .v-row { display: grid; grid-template-columns: 150px 1fr 48px; align-items: center; gap: 10px; font-size: 14px; }
   .v-row input { width: 100%; accent-color: var(--tpu); }
@@ -97,6 +97,30 @@
   .tiny { font-size: 13px; color: var(--muted); margin: 10px 0 12px; }
   .tiny a { color: var(--ink); font-weight: 600; }
   .muted { color: var(--muted); }
+  .v-tabs { display: flex; align-items: center; gap: 4px; padding: 10px 12px 0; flex-wrap: wrap; }
+  .v-tabs [role=tab] { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .v-tabs [role=tab][aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  .v-tabs .v-help { padding: 0 0 0 8px; margin-left: auto; }
+  [data-vpane][hidden] { display: none; }
+  [data-vpane="sizes"] { padding: 10px 14px 14px; }
+  .size-fields.compact fieldset { display: inline-block; vertical-align: top; width: calc(50% - 12px); margin-right: 10px; }
+  .size-fields.compact .sz { grid-template-columns: 110px 1fr 96px; padding: 4px 0; }
+  .v-labels { position: absolute; inset: 0; pointer-events: none; }
+  .v-lbl { font-size: 12px; color: #2b2b2b; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); padding: 2px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .v-lbl b { font-variant-numeric: tabular-nums; }
+  .v-lbl.pulse { animation: lblpulse 1.4s ease-out; }
+  @keyframes lblpulse { 0% { background: #ff7a1a; color: #fff; transform: scale(1.15); } 100% { background: rgba(255,255,255,.88); color: #2b2b2b; transform: scale(1); } }
+  .v-status { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; font-size: 12px; z-index: 2; }
+  .v-status span { background: rgba(255,255,255,.88); color: #2b2b2b; border-radius: 999px; padding: 3px 10px; }
+  .v-chip { pointer-events: auto; text-decoration: none; color: #fff !important; border-radius: 999px; padding: 3px 10px; font-weight: 600; }
+  .v-chip.ok { background: #2f8f4e; } .v-chip.warn { background: #d99a00; } .v-chip.stop { background: var(--tpu); }
+  .v-toasts { position: absolute; right: 12px; top: 44px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; max-width: min(360px, 70%); z-index: 2; pointer-events: none; }
+  .v-toast { font-size: 13px; line-height: 1.35; background: rgba(22,22,22,.86); color: #fff; padding: 7px 12px; border-radius: 10px; transition: opacity .4s, transform .4s; }
+  .v-toast.fix { background: rgba(217,110,0,.95); }
+  .v-toast.out { opacity: 0; transform: translateY(-6px); }
+  .ck.fixed .ck-i { background: #d96e00; }
+  .fixbtn { margin-top: 6px; font-size: 13px; padding: 4px 12px; }
+  @media (max-width: 720px) { .size-fields.compact fieldset { width: 100%; margin-right: 0; } .v-tabs .v-help { margin-left: 0; padding: 4px 0 0; width: 100%; } .v-lbl { font-size: 11px; } .v-lbl.arm { display: none; } .v-toasts { top: auto; bottom: 40px; left: 12px; right: 12px; max-width: none; align-items: stretch; } .v-status { font-size: 11px; } }
   footer { padding: 60px 0 40px; color: var(--muted); font-size: 14px; }
   @media (max-width: 720px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -190,10 +214,17 @@
     </div>
     <div class="v-canvas">
       <div class="v-loading">Loading 3D model…</div>
+      <div class="v-status"></div>
+      <div class="v-toasts" aria-live="polite"></div>
       <div class="v-caption" aria-live="polite"></div>
     </div>
-    <div class="v-help">Drag a part to move its joint · drag empty space to orbit · scroll or pinch to zoom. Joint limits match the real build.</div>
-    <div class="v-sliders"></div>
+    <div class="v-tabs" role="tablist">
+      <button role="tab" data-vtab="move" aria-selected="true">Move it</button>
+      <button role="tab" data-vtab="sizes" aria-selected="false">Change sizes</button>
+      <span class="v-help">Drag a part to move its joint · drag empty space to orbit · scroll or pinch to zoom</span>
+    </div>
+    <div data-vpane="move"><div class="v-sliders"></div></div>
+    <div data-vpane="sizes" hidden><div class="size-fields compact"></div></div>
     <noscript><p class="sub">The 3D viewer needs JavaScript.</p></noscript>
   </div>
 </header>
@@ -214,15 +245,9 @@
 
 <section id="sizes">
   <h2>Sizes</h2>
-  <p class="sub">Drag or type. The 3D model, the precautions, the parts list and every download update as you go. Your sizes are saved in this browser.</p>
+  <p class="sub">Drag or type. The 3D model, the precautions, the parts list and every download update as you go (you can also change sizes right under the 3D model). With <b>Auto-fix problems</b> on, if a size causes a problem, the other sizes adjust to fix it and the 3D model tells you what changed. Your sizes are saved in this browser.</p>
   <div class="sizes">
-    <div class="card">
-      <div class="sizes-head">
-        <div class="seg" role="group" aria-label="Units"><button data-unit="in">inches</button><button data-unit="mm">mm</button></div>
-        <button class="btn" data-reset-sizes>Back to original sizes</button>
-      </div>
-      <div id="size-fields"></div>
-    </div>
+    <div class="card"><div class="size-fields"></div></div>
     <div class="card checks-card">
       <div class="sizes-head"><h3 style="margin:0">Precautions for these sizes</h3><span class="ck-summary"></span></div>
       <ul id="checks"></ul>

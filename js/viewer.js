@@ -1,7 +1,9 @@
 // Main interactive 3D viewer: drag parts to move joints, sliders, Start/Pause showcase.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { buildRig } from "./rig.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import { buildRig, mat } from "./rig.js";
+import { bbox } from "./geom.js";
 
 const JOINTS = {
   sw:  { label: "Swivel",   min: -90, max: 90,  unit: "°" },
@@ -29,6 +31,11 @@ export function createViewer(root) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   canvasBox.appendChild(renderer.domElement);
+  const labels = new CSS2DRenderer();
+  labels.domElement.className = "v-labels";
+  canvasBox.appendChild(labels.domElement);
+  const statusEl = root.querySelector(".v-status"), toastEl = root.querySelector(".v-toasts");
+  let fmt = (v) => `${Math.round(v)} mm`, P = null;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 10, 20000);
@@ -51,8 +58,62 @@ export function createViewer(root) {
   const board = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.9 }));
   board.receiveShadow = true; scene.add(board);
 
+  // ---------- live labels ----------
+  const mkLabel = (cls) => { const d = document.createElement("div"); d.className = "v-lbl " + cls; const o = new CSS2DObject(d); scene.add(o); return o; };
+  const L = { lower: mkLabel("arm"), upper: mkLabel("arm"), tray: mkLabel("tray"), desk: mkLabel("desk") };
+  const V = new THREE.Vector3();
+  function placeLabels() {
+    if (!rig || !P) return;
+    const i = rig.info, S2 = 55 + 55;
+    L.lower.position.copy(rig.shoulder.localToWorld(V.set(-S2, P.L1 / 2, 0)));
+    L.upper.position.copy(rig.elbow.localToWorld(V.set(S2, P.L2 / 2, 0)));
+    L.tray.position.copy(V.set(0, i.TY + P.D / 2 + 30, i.TZ + 40).applyMatrix4(rig.trayNode.matrixWorld));
+    if (design === 1) L.desk.position.copy(rig.baseNode.localToWorld(V.set(P.W / 2 + 10, i.TY + P.D / 2 - 15, P.H / 2)));
+    else L.desk.position.copy(V.set(P.W / 2 + 15, i.TY + P.D / 2 - 15, i.TZ + P.T - P.H / 2).applyMatrix4(rig.trayNode.matrixWorld));
+    L.desk.visible = design === 1 || (state.off > 0.97 && state.leg > 0.97);
+  }
+  function labelText() {
+    L.lower.element.innerHTML = `Lower arm <b>${fmt(P.L1)}</b>`;
+    L.upper.element.innerHTML = `Upper arm <b>${fmt(P.L2)}</b>`;
+    L.tray.element.innerHTML = `Tray <b>${fmt(P.W)} × ${fmt(P.D)}</b>`;
+    L.desk.element.innerHTML = `Desk height <b>${fmt(P.H)}</b>`;
+  }
+  const PULSE_OF = { L1: ["lower"], L2: ["upper"], W: ["tray"], D: ["tray"], H: ["desk"] };
+  function pulse(keys) {
+    for (const k of keys) for (const n of PULSE_OF[k] || []) { const e = L[n].element; e.classList.remove("pulse"); void e.offsetWidth; e.classList.add("pulse"); }
+  }
+
+  // ---------- change notes ----------
+  function toast(text, kind = "edit", key) {
+    let el = key && toastEl.querySelector(`[data-key="${key}"]`);
+    if (!el) { el = document.createElement("div"); el.className = "v-toast " + kind; if (key) el.dataset.key = key; toastEl.prepend(el); }
+    el.innerHTML = text;
+    clearTimeout(el._t); el._t = setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); }, kind === "fix" ? 6500 : 3000);
+    while (toastEl.children.length > 4) toastEl.lastChild.remove();
+  }
+
+  // ---------- flash the parts that changed shape ----------
+  let prevSig = null, prevDesign = 0, flash = null;
+  const sigOf = (info) => { const m = {}; for (const p of info.parts) if (p.tpl) { const b = bbox(p.poly); m[p.tpl] = `${b.w.toFixed(1)}x${b.h.toFixed(1)}`; } return m; };
+  const FLASH = {};
+  const flashMat = (col) => (FLASH[col] ||= (() => { const m = mat(col).clone(); m.emissive = new THREE.Color(0xff7a1a); return m; })());
+  function startFlash(tpls) {
+    const list = rig.meshes.filter((m) => tpls.has(m.userData.tpl) || (m.userData.tag === "bumper" && tpls.has("trayPlate")));
+    if (!list.length) return;
+    for (const m of list) m.material = flashMat(m.userData.color);
+    flash = { list, t0: performance.now() };
+  }
+  function stepFlash(now) {
+    if (!flash) return;
+    const u = (now - flash.t0) / 1400;
+    for (const m of Object.values(FLASH)) m.emissiveIntensity = Math.max(0, 0.9 * (1 - u)) * (0.6 + 0.4 * Math.cos(u * 12));
+    if (u >= 1) { for (const m of flash.list) m.material = mat(m.userData.color); flash = null; }
+    dirty = true;
+  }
+
   // ---------- model ----------
-  function setModel(info, P) {
+  function setModel(info, P_, notes = [], edited = null) {
+    P = P_;
     if (rig) { scene.remove(rig.root); rig.dispose(); }
     design = info.design;
     rig = buildRig(info);
@@ -67,7 +128,22 @@ export function createViewer(root) {
     loading.hidden = true;
     clampState(); apply();
     if (playing) { timeline = showcase(design); }
+    // what changed?
+    const sig = sigOf(info);
+    if (prevSig && prevDesign === design) {
+      const changed = new Set(Object.keys(sig).filter((k) => sig[k] !== prevSig[k]));
+      if (changed.size) startFlash(changed);
+    }
+    prevSig = sig; prevDesign = design;
+    labelText();
+    if (edited) { toast(`<b>${edited.name}</b> → ${edited.val}`, "edit", "edit"); pulse([edited.k]); }
+    for (const n of notes) toast(`<b>Auto-fix:</b> ${n}`, "fix");
+    if (notes.length) pulse(["L1", "L2", "W", "D", "H"].filter((k) => notes.some((n) => n.includes(k === "L1" ? "Lower arm" : k === "L2" ? "Upper arm" : k === "W" ? "Tray width" : k === "D" ? "Tray depth" : "Mini desk height"))));
   }
+  function setStatus(st) {
+    statusEl.innerHTML = `<span>Reach <b>${st.reach}</b></span><span>Desk <b>${st.desk}</b></span><span>Holds <b>${st.sf.toFixed(1)}×</b> the load</span><a href="#sizes" class="v-chip ${st.level}">${st.sum}</a>`;
+  }
+  function setUnits(f) { fmt = f; if (P) labelText(); dirty = true; }
 
   // ---------- pose ----------
   function clampState() {
@@ -77,6 +153,12 @@ export function createViewer(root) {
   }
   let dirty = true;
   function apply() { if (rig) rig.setPose(state); syncSliders(); dirty = true; }
+
+  // ---------- bottom tabs: move it / sizes ----------
+  root.querySelectorAll("[data-vtab]").forEach((b) => b.addEventListener("click", () => {
+    root.querySelectorAll("[data-vtab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    root.querySelectorAll("[data-vpane]").forEach((p) => (p.hidden = p.dataset.vpane !== b.dataset.vtab));
+  }));
 
   // ---------- sliders ----------
   const sliderBox = root.querySelector(".v-sliders");
@@ -190,6 +272,7 @@ export function createViewer(root) {
   function resize() {
     const w = canvasBox.clientWidth, h = canvasBox.clientHeight;
     renderer.setSize(w, h, false);
+    labels.setSize(w, h);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     const k = Math.max(1, Math.pow(1.9 / camera.aspect, 0.85));
     if (Math.abs(k - fitK) > 0.02) { camera.position.sub(controls.target).multiplyScalar(k / fitK).add(controls.target); fitK = k; }
@@ -201,9 +284,10 @@ export function createViewer(root) {
   renderer.setAnimationLoop((now) => {
     if (!visible) return;
     if (playing) step(now);
+    stepFlash(now);
     controls.update();
-    if (dirty || playing) { renderer.render(scene, camera); dirty = false; }
+    if (dirty || playing) { placeLabels(); renderer.render(scene, camera); labels.render(scene, camera); dirty = false; }
   });
   resize();
-  return { setModel, play, pause, state, apply, camera, get rig() { return rig; } };
+  return { setModel, setStatus, setUnits, toast, play, pause, state, apply, camera, get rig() { return rig; } };
 }

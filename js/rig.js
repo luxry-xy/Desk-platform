@@ -52,7 +52,7 @@ export function buildRig(info, { cradle = false } = {}) {
     const off = h.userData.world || O;
     m.position.copy(off).negate();
     m.castShadow = m.receiveShadow = true;
-    m.userData = { group: p.group, tag: p.tag, color: p.color };
+    m.userData = { group: p.group, tag: p.tag, color: p.color, tpl: p.tpl };
     h.add(m); meshes.push(m);
   }
   const rig = { root, swivel, shoulder, elbow, wrist, trayNode, legL, legR, baseNode, cradleNode, meshes, info, desk: new THREE.Vector3(), deskLift: 0 };

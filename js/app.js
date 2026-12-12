@@ -12,6 +12,8 @@ const P = { ...DEFAULTS, ...(store.get("dpSizes") || {}) };
 let design = store.get("dpDesign") === 2 ? 2 : 1;
 let unit = store.get("dpUnit") === "mm" ? "mm" : "in";
 let withCradle = store.get("dpCradle") !== false;
+let autoFix = store.get("dpAuto") !== false;
+let lastEdited = null, pendingNotes = [], editedNow = null;
 let info = null, checks = null;
 
 // ---------- size editor ----------
@@ -29,29 +31,43 @@ const stepOf = (k) => (k === "kg" ? 0.1 : k === "T" ? (unit === "in" ? 0.005 : 0
 const fmtU = (k, v) => { const x = toU(k, v); return k === "kg" ? x.toFixed(1) : unit === "in" ? x.toFixed(k === "T" ? 3 : 2) : x.toFixed(k === "T" ? 2 : 0); };
 const mmIn = (v) => (unit === "in" ? `${(v / 25.4).toFixed(2)}″` : `${Math.round(v)} mm`);
 
+const NAMES = Object.fromEntries(FIELDS.flatMap(([, fs]) => fs.map(([k, l]) => [k, l])));
+const valTxt = (k, v) => `${fmtU(k, v)}${k === "kg" ? " kg" : unit === "in" ? "″" : " mm"}`;
 function renderSizes() {
-  const host = $("#size-fields");
-  host.innerHTML = FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, hint]) => `
-    <label class="sz" data-k="${k}"><span class="sz-l">${label}${hint ? `<small>${hint}</small>` : ""}</span>
-      <input type="range" min="${toU(k, LIMITS[k][0])}" max="${toU(k, LIMITS[k][1])}" step="${stepOf(k)}" value="${toU(k, P[k])}">
-      <span class="sz-n"><input type="number" inputmode="decimal" min="${toU(k, LIMITS[k][0])}" max="${toU(k, LIMITS[k][1])}" step="${stepOf(k)}" value="${fmtU(k, P[k])}"><i>${uLabel(k)}</i></span></label>`).join("")}</fieldset>`).join("");
-  host.querySelectorAll(".sz").forEach((row) => {
-    const k = row.dataset.k, [r, n] = row.querySelectorAll("input");
-    const setV = (v, src) => {
-      if (!isFinite(v)) return;
-      P[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], fromU(k, v)));
-      if (src !== r) r.value = toU(k, P[k]);
-      if (src !== n) n.value = fmtU(k, P[k]);
-      store.set("dpSizes", P); schedule();
-    };
-    r.addEventListener("input", () => setV(+r.value, r));
-    n.addEventListener("change", () => { setV(+n.value, n); n.value = fmtU(k, P[k]); });
+  document.querySelectorAll(".size-fields").forEach((host) => {
+    const compact = host.classList.contains("compact");
+    host.innerHTML = `<div class="sizes-head">
+        <div class="seg" role="group" aria-label="Units"><button data-unit="in">inches</button><button data-unit="mm">mm</button></div>
+        <label class="toggle" title="When a size causes a problem, other sizes change to fix it"><input type="checkbox" data-auto ${autoFix ? "checked" : ""}> Auto-fix problems</label>
+        <button class="btn" data-reset-sizes>${compact ? "Reset" : "Back to original sizes"}</button>
+      </div>` + FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, hint]) => `
+      <label class="sz" data-k="${k}"><span class="sz-l">${label}${hint && !compact ? `<small>${hint}</small>` : ""}</span>
+        <input type="range" min="${toU(k, LIMITS[k][0])}" max="${toU(k, LIMITS[k][1])}" step="${stepOf(k)}" value="${toU(k, P[k])}">
+        <span class="sz-n"><input type="number" inputmode="decimal" min="${toU(k, LIMITS[k][0])}" max="${toU(k, LIMITS[k][1])}" step="${stepOf(k)}" value="${fmtU(k, P[k])}"><i>${uLabel(k)}</i></span></label>`).join("")}</fieldset>`).join("");
+    host.querySelectorAll(".sz").forEach((row) => {
+      const k = row.dataset.k, [r, n] = row.querySelectorAll("input");
+      const setV = (v) => {
+        if (!isFinite(v)) return;
+        P[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], fromU(k, v)));
+        lastEdited = k; editedNow = k; syncInputs(k, row);
+        store.set("dpSizes", P); schedule();
+      };
+      r.addEventListener("input", () => setV(+r.value));
+      n.addEventListener("change", () => setV(+n.value));
+    });
+    host.querySelectorAll("[data-unit]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.unit === unit)); b.addEventListener("click", () => { unit = b.dataset.unit; store.set("dpUnit", unit); renderSizes(); renderParts(); renderStats(); viewer.setUnits(mmIn); }); });
+    host.querySelector("[data-auto]").addEventListener("change", (e) => { autoFix = e.target.checked; store.set("dpAuto", autoFix); renderSizes(); if (autoFix) { lastEdited = null; update(); } else renderChecks(); });
+    host.querySelector("[data-reset-sizes]").addEventListener("click", () => { Object.assign(P, DEFAULTS); store.set("dpSizes", P); lastEdited = null; renderSizes(); pendingNotes.push("Back to the original sizes"); schedule(); });
   });
-  document.querySelectorAll("[data-unit]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.unit === unit)));
 }
-document.querySelectorAll("[data-unit]").forEach((b) => b.addEventListener("click", () => { unit = b.dataset.unit; store.set("dpUnit", unit); renderSizes(); renderParts(); renderStats(); }));
-$("[data-reset-sizes]").addEventListener("click", () => { Object.assign(P, DEFAULTS); store.set("dpSizes", P); renderSizes(); schedule(); });
-
+// update every copy of a size input (skipping the row being dragged)
+function syncInputs(k, except) {
+  document.querySelectorAll(`.sz[data-k="${k}"]`).forEach((row) => {
+    const [r, n] = row.querySelectorAll("input");
+    if (row !== except || document.activeElement !== r) r.value = toU(k, P[k]);
+    if (document.activeElement !== n) n.value = fmtU(k, P[k]);
+  });
+}
 // ---------- design toggle (shared by every toggle on the page) ----------
 function setDesign(d) {
   design = d; store.set("dpDesign", d);
@@ -66,10 +82,13 @@ const ICON = { stop: "✕", warn: "!", info: "i", ok: "✓" };
 const ORDER = { stop: 0, warn: 1, info: 2, ok: 3 };
 function renderChecks() {
   const list = [...checks.list].sort((a, b) => ORDER[a.level] - ORDER[b.level]);
-  $("#checks").innerHTML = list.map((c) => `<li class="ck ${c.level}"><b class="ck-i">${ICON[c.level]}</b><div><b>${c.title}</b><span>${c.text}</span></div></li>`).join("");
+  $("#checks").innerHTML = (lastNotes.length ? `<li class="ck fixed"><b class="ck-i">↺</b><div><b>Auto-fixed</b><span>${lastNotes.join("<br>")}</span></div></li>` : "") +
+    list.map((c, i) => `<li class="ck ${c.level}"><b class="ck-i">${ICON[c.level]}</b><div><b>${c.title}</b><span>${c.text}</span>${c.fix && c.level !== "ok" && !autoFix ? `<button class="btn fixbtn" data-fix="${checks.list.indexOf(c)}">Fix it for me</button>` : ""}</div></li>`).join("");
+  $("#checks").querySelectorAll("[data-fix]").forEach((b) => b.addEventListener("click", () => { const n = applyFix(checks.list[+b.dataset.fix]); lastNotes = n; pendingNotes.push(...n); update(true); }));
   const n = { stop: 0, warn: 0 }; for (const c of list) if (n[c.level] !== undefined) n[c.level]++;
   const sum = n.stop ? `${n.stop} problem${n.stop > 1 ? "s" : ""} to fix before cutting` : n.warn ? `${n.warn} thing${n.warn > 1 ? "s" : ""} to watch` : "All checks pass";
   document.querySelectorAll(".ck-summary").forEach((el) => { el.textContent = sum; el.className = "ck-summary " + (n.stop ? "stop" : n.warn ? "warn" : "ok"); });
+  viewer.setStatus({ sum, level: n.stop ? "stop" : n.warn ? "warn" : "ok", reach: mmIn(P.L1 + P.L2), desk: mmIn(P.H), tray: `${mmIn(P.W)} × ${mmIn(P.D)}`, sf: checks.sf });
 }
 
 // ---------- stats ----------
@@ -143,19 +162,49 @@ function sizesTxt() {
   return `Desk Platform, Design ${design}\n` + Object.entries(P).map(([k, v]) => `${k}: ${k === "kg" ? v + " kg" : v.toFixed(2) + " mm"}`).join("\n") + `\n\nChecks:\n` + checks.list.map((c) => `[${c.level}] ${c.title}: ${c.text}`).join("\n") + "\n";
 }
 
+// ---------- auto-fix ----------
+let lastNotes = [];
+function applyFix(c) {
+  const r = c.fix(lastEdited);
+  const notes = [];
+  for (const [k, v0] of Object.entries(r.changes || {})) {
+    const v = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v0));
+    if (Math.abs(v - P[k]) < 0.01) continue;
+    notes.push(`${NAMES[k]} ${valTxt(k, P[k])} → ${valTxt(k, v)} ${r.why}`);
+    P[k] = v; syncInputs(k);
+  }
+  store.set("dpSizes", P);
+  return notes;
+}
+
 // ---------- update loop ----------
 const viewer = createViewer($("#viewer"));
+viewer.setUnits(mmIn);
 const asm = createAssembly($("#assembly-guide"));
 let t = 0;
 function schedule() { clearTimeout(t); t = setTimeout(update, 120); }
-function update() {
+function update(manualFix) {
   info = build(design, P);
   checks = runChecks(info, P);
-  viewer.setModel(info, P);
+  const notes = [];
+  if (autoFix) {
+    for (let pass = 0; pass < 4; pass++) {
+      const c = checks.list.find((x) => x.fix && x.level !== "ok" && x.level !== "info");
+      if (!c) break;
+      const n = applyFix(c);
+      if (!n.length) break;
+      notes.push(...n);
+      info = build(design, P); checks = runChecks(info, P);
+    }
+  }
+  if (notes.length) lastNotes = notes;
+  else if (!manualFix && lastEdited) lastNotes = [];
+  viewer.setModel(info, P, [...pendingNotes, ...notes], editedNow ? { k: editedNow, name: NAMES[editedNow], val: valTxt(editedNow, P[editedNow]) } : null);
+  pendingNotes = []; editedNow = null;
   asm.setModel(info, P);
   renderChecks(); renderParts(); renderStats();
 }
 renderSizes();
 setDesign(design);
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) viewer.play();
-window.__app = { P, viewer, asm, get info() { return info; }, get checks() { return checks; }, setDesign, update };
+window.__app = { P, viewer, asm, edit(k, v) { P[k] = v; lastEdited = k; editedNow = k; syncInputs(k); update(); }, get info() { return info; }, get checks() { return checks; }, setDesign, update };
