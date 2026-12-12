@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#cc1f24">
 <title>Laptop Arm + Mini Desk Build Guide</title>
 <meta name="description" content="A DIY twin friction laptop arm and mini desk you can resize, then laser cut and 3D print.">
 <style>
@@ -66,6 +70,7 @@
   ol.steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 62px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }
   ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
   label.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  label.check[hidden] { display: none; }
   label.check input { margin-top: 5px; accent-color: var(--tpu); width: 16px; height: 16px; flex: none; }
   .done { text-decoration: line-through; color: var(--muted); }
   a { color: inherit; }
@@ -93,6 +98,9 @@
   .v-row input { width: 100%; accent-color: var(--tpu); }
   .v-row output { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
   .viewer:not(.is-d2) .d2only { display: none; }
+  .viewer:not(.n3) .n3only, .viewer:not(.n4) .n4only { display: none; }
+  .sz-sec { grid-template-columns: minmax(110px, 1fr) auto !important; }
+  .sz-sec .seg button { padding: 3px 14px; }
   @media (max-width: 720px) { .v-canvas { height: 380px; } .v-sliders { grid-template-columns: 1fr; } .v-row { grid-template-columns: 120px 1fr 44px; } }
   .tiny { font-size: 13px; color: var(--muted); margin: 10px 0 12px; }
   .tiny a { color: var(--ink); font-weight: 600; }
@@ -109,7 +117,7 @@
   .v-lbl { font-size: 12px; color: #2b2b2b; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); padding: 2px 8px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
   .v-lbl b { font-variant-numeric: tabular-nums; }
   .v-lbl.pulse { animation: lblpulse 1.4s ease-out; }
-  @keyframes lblpulse { 0% { background: #ff7a1a; color: #fff; transform: scale(1.15); } 100% { background: rgba(255,255,255,.88); color: #2b2b2b; transform: scale(1); } }
+  @keyframes lblpulse { 0% { background: #ff7a1a; color: #fff; scale: 1.15; } 100% { background: rgba(255,255,255,.88); color: #2b2b2b; scale: 1; } }
   .v-status { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; font-size: 12px; z-index: 2; }
   .v-status span { background: rgba(255,255,255,.88); color: #2b2b2b; border-radius: 999px; padding: 3px 10px; }
   .v-chip { pointer-events: auto; text-decoration: none; color: #fff !important; border-radius: 999px; padding: 3px 10px; font-weight: 600; }
@@ -146,6 +154,9 @@
   .sz input[type=range] { width: 100%; accent-color: var(--tpu); }
   .sz-n { display: flex; align-items: center; gap: 4px; }
   .sz-n input { width: 72px; font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .sz-own { display: none; grid-column: 1 / -1; justify-content: flex-end; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: -2px; cursor: pointer; }
+  .sz.atmax .sz-own { display: flex; }
+  .sz.custom .sz-n input { border-color: #d99a00; }
   .sz-n i { font-style: normal; font-size: 12px; color: var(--muted); }
   #checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
   #checks .ck.fixed { grid-column: 1 / -1; }
@@ -262,11 +273,12 @@
       </ul>
     </div>
     <div class="card">
-      <h3>More than two arm sections? <span class="verdict no">Not recommended</span></h3>
+      <h3>3 or 4 arm sections <span class="verdict">Supported, with trade-offs</span></h3>
       <ul>
-        <li>A third section adds a third joint that can sag, and the reach grows, so the shoulder has to hold even more.</li>
-        <li>Keeping the tray level gets harder: every move needs two or three joints adjusted.</li>
-        <li>If you need more reach, make the two sections longer here and watch the shoulder check. That's simpler and stiffer.</li>
+        <li>Pick 2, 3 or 4 in <b>Change sizes</b>. Sections alternate between solid pieces and plate pairs, so every joint is built the same way as the original elbow.</li>
+        <li>Good for: reaching further with pieces that still fit your laser bed. Auto-fix adds a section by itself when one gets too long to cut.</li>
+        <li>The cost: every extra section is another joint (2 knobs) to tighten and another place that can sag. More reach also means more load on the shoulder, so watch that check.</li>
+        <li>The tray stays level only when the joint angles add up to zero, so you'll set more joints each time you move it.</li>
       </ul>
     </div>
     <div class="card">
@@ -408,10 +420,11 @@
   <p class="sub">Tick things off as you get them.</p>
   <div class="card" id="checklist">
     <label class="check"><input type="checkbox" data-k="b1"><span>1/4″ plywood: the number of sheets for your sizes is shown at the top (“sheets on your laser bed”)</span></label>
-    <label class="check"><input type="checkbox" data-k="b2"><span>6 × M8 × 40 mm hex bolts, ISO 4017 (shoulder, elbow, wrist on both arms)</span></label>
+    <label class="check"><input type="checkbox" data-k="b2"><span>6 × M8 × 40 mm hex bolts, ISO 4017 (shoulder, elbow, wrist on both arms, for a 2-section arm)</span></label>
     <label class="check"><input type="checkbox" data-k="b3"><span>1 × M8 × 45 mm countersunk (flat-head) bolt, ISO 10642 (swivel)</span></label>
     <label class="check"><input type="checkbox" data-k="b4"><span>7 × M8 nuts, ISO 4032 (pressed into the knobs)</span></label>
     <label class="check"><input type="checkbox" data-k="b5"><span>13 × M8 flat washers (ISO 7089, Ø16) and 12 × 1 mm rubber or cork washers (Ø20, M8 hole)</span></label>
+    <label class="check" id="hw-extra" hidden><input type="checkbox" data-k="b11"><span></span></label>
     <label class="check"><input type="checkbox" data-k="b6"><span>1 × M6 × 40 mm hex bolt + 1 × M6 nut (clamp screw)</span></label>
     <label class="check"><input type="checkbox" data-k="b7"><span>Design 2 only: 4 × M5 × 35 hex bolts, 4 × M5 nuts, 8 × M5 washers, 8 × 1 mm rubber washers (M5), 8 × M3 × 12 flat-head bolts + nuts</span></label>
     <label class="check"><input type="checkbox" data-k="b8"><span>Optional: 2 × #6 wood screws, about 1-1/4″ (HDMI cradle)</span></label>

@@ -1,5 +1,5 @@
 // Live checks for the chosen sizes. Rough engineering estimates, written for a student builder.
-import { K, LIMITS, polyArea, bbox, laserParts, bumperQuarter } from "./geom.js";
+import { K, LIMITS, polyArea, bbox, laserParts, bumperQuarter, lengths } from "./geom.js";
 
 const G = 9.81, RHO = 680e-9;            // birch plywood, kg per mm³
 const fmt = (x, d = 1) => Number(x).toFixed(d);
@@ -12,48 +12,58 @@ export function runChecks(info, P) {
   const out = [];
   const add = (level, title, text, fix) => out.push({ level, title, text, fix });
   const { S, WB } = K;
-  const L1 = P.L1 / 1000, L2 = P.L2 / 1000, wb = WB / 1000;
-  const mass = { lower: 0, upper: 0, tray: 0 };
+  const N = info.N, Ls = lengths(P), wb = WB / 1000;
+  const mass = { arm: Ls.map(() => 0), tray: 0 };
   for (const p of info.parts) {
     if (!p.tpl) continue;
     const m = polyArea(p.poly) * p.depth * (p.color === "red" ? 1.2e-6 : p.color === "petg" ? 1.27e-6 * 0.5 : RHO);
-    if (p.group === "lower") mass.lower += m; else if (p.group === "upper") mass.upper += m;
+    if (p.group.startsWith("arm")) mass.arm[+p.group.slice(3) - 1] += m;
     else if (["tray", "legL", "legR"].includes(p.group)) mass.tray += m;
   }
-  mass.lower += 0.06; mass.upper += 0.12; mass.tray += 0.05;   // bolts, washers, knobs
+  mass.arm = mass.arm.map((m, i) => m + (i % 2 ? 0.12 : 0.06)); mass.tray += 0.05;   // bolts, washers, knobs
   const load = P.kg + mass.tray;
-  // worst case = arm straight out horizontally
-  const Msh = G * (mass.lower * L1 / 2 + mass.upper * (L1 + L2 / 2) + load * (L1 + L2 + wb));
-  const Mel = G * (mass.upper * L2 / 2 + load * (L2 + wb));
-  const reach = P.L1 + P.L2 + WB;
+  // shoulder load with the arm straight out, for any section lengths (each section's mass scales with its length)
+  const momentAt = (L) => { let x = 0, M = 0; L.forEach((Li, i) => { M += (mass.arm[i] * Li / Ls[i]) * (x + Li / 2) / 1000; x += Li; }); return G * (M + load * (x / 1000 + wb)); };
+  const Msh = momentAt(Ls);
+  const reach = Ls.reduce((a, b) => a + b, 0) + WB;
   const sf = JOINT_HOLD / Msh;
-  const res = { Msh, Mel, sf, mass, reach };
-  // shoulder load for other arm lengths (arm mass scales with length)
-  const shoulderSF = (a, b) => JOINT_HOLD / (G * ((mass.lower * a / P.L1) * a / 2000 + (mass.upper * b / P.L2) * (a + b / 2) / 1000 + load * (a + b + WB) / 1000));
+  const res = { Msh, sf, mass, reach };
+  const shoulderSF = (L) => JOINT_HOLD / momentAt(L);
   const TARGET = 1.75;
+  const keys = Ls.map((_, i) => "L" + (i + 1));
   const fixShoulder = (edited) => {
-    let a = P.L1, b = P.L2;
     const lo = LIMITS.L1[0];
-    const solve = (fn) => { let x0 = lo, x1 = fn === "a" ? a : b; if (shoulderSF(fn === "a" ? x0 : a, fn === "b" ? x0 : b) < TARGET) return x0; for (let i = 0; i < 30; i++) { const m = (x0 + x1) / 2; (shoulderSF(fn === "a" ? m : a, fn === "b" ? m : b) >= TARGET ? (x0 = m) : (x1 = m)); } return x0; };
-    if (edited === "L1") { b = solve("b"); if (shoulderSF(a, b) < TARGET) a = solve("a"); }
-    else if (edited === "L2") { a = solve("a"); if (shoulderSF(a, b) < TARGET) b = solve("b"); }
-    else { let k0 = 0.3, k1 = 1; for (let i = 0; i < 30; i++) { const m = (k0 + k1) / 2; shoulderSF(P.L1 * m, P.L2 * m) >= TARGET ? (k0 = m) : (k1 = m); } a = Math.max(lo, P.L1 * k0); b = Math.max(lo, P.L2 * k0); }
-    const r5 = (x) => Math.floor(x / 5) * 5;
-    const ch = {}; if (r5(a) < P.L1) ch.L1 = r5(a); if (r5(b) < P.L2) ch.L2 = r5(b);
+    let L = [...Ls];
+    // shrink the sections you didn't just change first, all by the same factor
+    const scaleSet = (idx) => {
+      if (!idx.length) return;
+      let k0 = 0, k1 = 1;
+      const at = (k) => L.map((x, i) => (idx.includes(i) ? Math.max(lo, Ls[i] * k) : x));
+      if (shoulderSF(at(0)) < TARGET) { L = at(0); return; }
+      for (let i = 0; i < 30; i++) { const m = (k0 + k1) / 2; shoulderSF(at(m)) >= TARGET ? (k0 = m) : (k1 = m); }
+      L = at(k0);
+    };
+    const e = keys.indexOf(edited);
+    scaleSet(Ls.map((_, i) => i).filter((i) => i !== e));
+    if (shoulderSF(L) < TARGET && e >= 0) scaleSet([e]);
+    const r5 = (x) => Math.floor(x / 5) * 5, ch = {};
+    L.forEach((x, i) => { if (r5(x) < Ls[i]) ch[keys[i]] = Math.max(lo, r5(x)); });
     return { changes: ch, why: "so the shoulder can hold your laptop" };
   };
+  const fixedShoulder = fixShoulder;
 
   // 1. holding power at the shoulder
-  const loadTxt = `Arm straight out with a ${fmt(P.kg)} kg laptop: about ${fmt(Msh)} N·m on the shoulder. Two hand-tight knobs hold roughly ${fmt(JOINT_HOLD, 0)} N·m (≈${fmt(sf)}× margin).`;
+  const loadTxt = `${N} arm sections, ${Math.round(reach - WB)} mm long, straight out with a ${fmt(P.kg)} kg laptop: about ${fmt(Msh)} N·m on the shoulder. Two hand-tight knobs hold roughly ${fmt(JOINT_HOLD, 0)} N·m (≈${fmt(sf)}× margin).`;
   if (sf >= 1.7) add("ok", "Shoulder holds the load", loadTxt);
-  else if (sf >= 1.25) add("warn", "Shoulder is near its limit", loadTxt + " Tighten firmly, avoid reaching fully out flat, or shorten the arm.", fixShoulder);
+  else if (sf >= 1.25) add("warn", "Shoulder is near its limit", loadTxt + " Tighten firmly, avoid reaching fully out flat, or shorten the arm.", fixedShoulder);
   else add("stop", "Shoulder will likely sag", loadTxt + " Shorten the arm, use a lighter laptop, or keep the arm raised (it gets much easier the more upright the lower arm is).", fixShoulder);
 
   // 2. arm length
-  const armMax = Math.max(P.L1, P.L2);
+  const armMax = Math.max(...Ls);
+  if (N > 2) add("info", `${N}-section arm`, `More sections let you reach further with parts that fit your laser bed, but every extra joint is another knob pair to tighten and another place that can sag. The tray stays level only when the angles add up to zero, so you'll adjust ${N + 1} joints instead of 3.`);
   if (armMax > 300) add("warn", "Long arm sections", `At ${fmt(armMax, 0)} mm the plywood arms bounce more when you type. Use Baltic birch and check for any wobble before trusting it.`);
   // flex estimate (cantilever, both arms, E ≈ 9 GPa)
-  const I = 2 * (12.7 * 30 ** 3) / 12, E = 9000, Lmm = P.L1 + P.L2;
+  const I = 2 * (12.7 * 30 ** 3) / 12, E = 9000, Lmm = reach - WB;
   const flex = (load * G * Lmm ** 3) / (3 * E * I);
   if (flex > 4) add("warn", "Tray will bounce", `Estimated flex at the tray is about ${fmt(flex)} mm with the arm flat out (plus any play in the joints).`);
 
@@ -67,14 +77,20 @@ export function runChecks(info, P) {
   const tooBig = laserParts(info).filter((t) => { const b = bbox(t.poly); return Math.max(b.w, b.h) > bedLong || Math.min(b.w, b.h) > bedShort; });
   if (tooBig.length) add("stop", "Part bigger than your laser bed", `${tooBig.map((t) => t.name).join(", ")} won't fit a ${fmt(P.bedW, 0)} × ${fmt(P.bedH, 0)} mm bed. Make it smaller or use a bigger laser.`, () => {
     const ch = {}, ids = new Set(tooBig.map((t) => t.id)), fl = (x) => Math.floor(x);
-    if (ids.has("lowerLayer")) ch.L1 = fl(bedLong - 32);
-    if (ids.has("upperOuter") || ids.has("upperInner") || ids.has("upperSpacer")) ch.L2 = fl(bedLong - 32);
+    // arm pieces too long: add another arm section (same total reach), or shorten once there are 4
+    const longSec = tooBig.filter((t) => t.section);
+    if (longSec.length) {
+      const total = Ls.reduce((a, b) => a + b, 0), maxL = fl(bedLong - 32);
+      let n = N; while (n < 4 && total / n > maxL) n++;
+      if (n !== N) { ch.N = n; const each = Math.max(LIMITS.L1[0], Math.min(maxL, Math.floor(total / n / 5) * 5)); for (let i = 1; i <= n; i++) ch["L" + i] = each; }
+      else for (const t of longSec) ch["L" + t.section] = maxL;
+    }
     if (["trayPlate", "backRail", "baseBrace", "rail", "baseSide", "leg"].some((i) => ids.has(i))) {
       if (P.W > bedLong - 2) ch.W = fl(bedLong - 2);
       if (P.D > bedShort - 2) ch.D = fl(bedShort - 2);
       if (ids.has("baseSide") && P.H > bedShort - 4) ch.H = fl(bedShort - 4);
     }
-    return { changes: ch, why: "so every part fits your laser bed" };
+    return { changes: ch, why: ch.N ? "so every arm piece fits your laser bed (same reach, more sections)" : "so every part fits your laser bed" };
   });
   // printer bed fit (bumper quarters are made to the tray size)
   const q = bumperQuarter(P, false);

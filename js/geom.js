@@ -10,8 +10,11 @@ export const DEFAULTS = {
   W: 15 * IN,        // tray width
   D: 9.25 * IN,      // tray depth
   H: 6.5 * IN,       // mini-desk height (desk surface to top of tray)
-  L1: 220,           // lower arm, joint to joint
-  L2: 220,           // upper arm, joint to joint
+  N: 2,              // arm sections (2–4)
+  L1: 220,           // section 1 (lower arm), joint to joint
+  L2: 220,           // section 2
+  L3: 220,           // section 3 (only when N ≥ 3)
+  L4: 220,           // section 4 (only when N = 4)
   B: 0.5 * IN,       // shelf board thickness the clamp grips
   T: 0.25 * IN,      // plywood thickness (measure yours)
   kg: 1.5,           // laptop weight (for the checks only)
@@ -20,7 +23,7 @@ export const DEFAULTS = {
 };
 
 export const LIMITS = {
-  W: [280, 520], D: [230, 320], H: [100, 220], L1: [150, 360], L2: [150, 360], B: [10, 30],
+  W: [280, 520], D: [230, 320], H: [100, 220], L1: [150, 360], L2: [150, 360], L3: [150, 360], L4: [150, 360], N: [2, 4], B: [10, 30],
   T: [5.0, 6.6], kg: [0.5, 4], bedW: [300, 1000], bedH: [200, 700], printBed: [150, 400],
 };
 
@@ -67,16 +70,10 @@ const add3 = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s
 // ---------- catalogue: what each part is ----------
 export const CATALOG = {
   trayPlate:   { name: "Tray plate", kind: "laser", note: "Hex vents and every tab slot. Design 1: 4 slots for the base. Design 2: screw holes for the leg hinges." },
-  fin:         { name: "Tray fin layer", kind: "laser", note: "Glue in pairs: one fin per arm. The open slot drops over the wrist bolt so the tray lifts off." },
+  fin:         { name: "Tray fin layer", kind: "laser", note: "One fin per arm (2 layers). The open slot drops over the wrist bolt so the tray lifts off." },
   rail:        { name: "Guardrail", kind: "laser", note: "Left + right, with a long cable slot." },
   backRail:    { name: "Back rail", kind: "laser", note: "Border along the back so the laptop can't slide off. Notch in the middle for the charger cable." },
   lip:         { name: "Front lip", kind: "laser", note: "Stops the laptop sliding forward when the tray tilts." },
-  lowerLayer:  { name: "Lower arm layer", kind: "laser", note: "Glue in pairs: two 1/2″ thick lower arms." },
-  lowerRung:   { name: "Lower arm rung", kind: "laser", note: "Ties the two lower arms together near the shoulder." },
-  upperOuter:  { name: "Upper arm plate, outer", kind: "laser", note: "Each outer + inner pair sandwiches one lower arm and one fin." },
-  upperInner:  { name: "Upper arm plate, inner", kind: "laser", note: "Has the slot for the upper rung." },
-  upperSpacer: { name: "Upper arm spacer layer", kind: "laser", note: "Glued between each pair of upper plates at the middle." },
-  upperRung:   { name: "Upper arm rung", kind: "laser", note: "Ties the two upper arms together near the wrist." },
   clampOuter:  { name: "Clamp layer, outer", kind: "laser", note: "Glued with the 2 inner layers into one thick C-clamp." },
   clampInner:  { name: "Clamp layer, inner", kind: "laser", note: "Comes out in pieces: the gaps form the bolt channels and the M6 nut pocket." },
   baseSide:    { name: "Desk base side", kind: "laser", d: 1, note: "Mini-desk legs. Top tabs drop into the tray; not glued to it." },
@@ -98,16 +95,25 @@ export const CATALOG = {
   bracketM: { name: "Leg hinge bracket (mirrored)", kind: "print", mat: "PETG", qty: 2, d: 2, file: "PETG_Leg-hinge-bracket-MIRRORED_print-x2.stl", size: "28 × 28 × 40", note: "For the other side." },
 };
 
+// names of the arm sections, shoulder first
+export function secNames(N) {
+  return { 2: ["Lower arm", "Upper arm"], 3: ["Lower arm", "Middle arm", "Upper arm"], 4: ["Lower arm", "Lower-middle arm", "Upper-middle arm", "Upper arm"] }[N];
+}
+export const lengths = (P) => [P.L1, P.L2, P.L3, P.L4].slice(0, P.N || 2);
+
 // ---------- the model ----------
 export function build(design, P) {
-  const { W, D, H, L1, L2, B, T } = P;
+  const { W, D, H, B, T } = P;
   const { S, C, G, SWY, JAW, ZP, WB, FL, SOLE } = K;
-  const SLOT = T + C, ZS = JAW + 48, P1 = SWY, P2 = P1 + L1, P3 = P2 + L2, TY = P3 + WB, TZ = ZS + ZP;
+  const N = Math.round(P.N || 2), Ls = lengths({ ...P, N }), names = secNames(N);
+  const J = [SWY]; for (const L of Ls) J.push(J.at(-1) + L);       // joint positions along y: shoulder … wrist
+  const SLOT = T + C, ZS = JAW + 48, P1 = SWY, P3 = J[N], TY = P3 + WB, TZ = ZS + ZP;
+  const finStraddle = N % 2 === 1;      // odd number of sections: the fins sit outside the last section instead of inside
   const out = [];   // instances
-  const info = { ZS, P1, P2, P3, TY, TZ, design, notes: [] };
-  const part = (tpl, tag, group, pl, adds, cuts, depth, color) => {
+  const info = { ZS, P1, P3, J, N, TY, TZ, design, finStraddle, notes: [] };
+  const part = (tpl, tag, group, pl, adds, cuts, depth, color, meta) => {
     const poly = shape(adds, cuts);
-    out.push({ tpl, tag, group, plane: pl, poly, depth, color });
+    out.push({ tpl, tag, group, plane: pl, poly, depth, color, meta });
   };
   // hardware helpers
   const washer = (tag, group, o, n, od, id, t, col) => part(null, tag, group, axisPlane(o, n), [circ(0, 0, od / 2, 20)], [circ(0, 0, id / 2, 14)], t, col);
@@ -143,33 +149,47 @@ export function build(design, P) {
     }
     bolt("swivelHw", "yoke", [0, SWY, JAW + 8], [0, 0, -1], 45, 8, 16, 0.01);
   }
-  // ----- lower arm -----
-  { const yr = P1 + 60;
-    for (const s of [-1, 1]) for (const L of [0, 1])
-      part("lowerLayer", "lower", "lower", pX(s * S / 2 - T + L * T), [cap(P1, ZS, P2, ZS, 15)], [circ(P1, ZS, 4.2), circ(P2, ZS, 4.2), rect(yr, ZS, SLOT, 20 + C)], T, "wood");
-    part("lowerRung", "lower", "lower", pY(yr + T / 2), [rect(0, ZS, S - 2 * T, 30), rect(-S / 2, ZS, 2 * T, 20), rect(S / 2, ZS, 2 * T, 20)], [], T, "wood2");
-  }
-  // ----- upper arm -----
-  { const yr = P3 - 70, Pm = (P2 + P3) / 2;
-    for (const s of [-1, 1]) for (const e of [0, 1]) {
-      const x0 = e === 0 ? s * S / 2 + T + G : s * S / 2 - 2 * T - G;
-      const inner = (s > 0) === (e === 1);
-      part(inner ? "upperInner" : "upperOuter", "upper", "upper", pX(x0), [cap(P2, ZS, P3, ZS, 15)],
-        [circ(P2, ZS, 4.2), circ(P3, ZS, 4.2), ...(inner ? [rect(yr, ZS, SLOT, 20 + C)] : [])], T, "wood");
+  // ----- arm sections: odd sections are solid 2-layer cores, even sections are plate pairs that sandwich them -----
+  const straddleX = (s, e) => (e === 0 ? s * S / 2 + T + G : s * S / 2 - 2 * T - G);   // e=0 outer plate, e=1 inner plate
+  const ri = S / 2 - 2 * T - G;
+  for (let i = 1; i <= N; i++) {
+    const a0 = J[i - 1], a1 = J[i], grp = "arm" + i, nm = names[i - 1], sec = { section: i };
+    if (i % 2 === 1) {
+      const yr = a0 + 60;
+      const meta = { ...sec, name: `${nm} layer`, note: `Glue in pairs: two 1/2″ thick ${nm.toLowerCase()}s.` };
+      for (const s of [-1, 1]) for (const L of [0, 1])
+        part("core" + i, "arm", grp, pX(s * S / 2 - T + L * T), [cap(a0, ZS, a1, ZS, 15)], [circ(a0, ZS, 4.2), circ(a1, ZS, 4.2), rect(yr, ZS, SLOT, 20 + C)], T, "wood", meta);
+      part("rung" + i, "arm", grp, pY(yr + T / 2), [rect(0, ZS, S - 2 * T, 30), rect(-S / 2, ZS, 2 * T, 20), rect(S / 2, ZS, 2 * T, 20)], [], T, "wood2",
+        { ...sec, name: `${nm} rung`, note: `Ties the two ${nm.toLowerCase()}s together.` });
+    } else {
+      const yr = a1 - 70, Pm = (a0 + a1) / 2;
+      for (const s of [-1, 1]) for (const e of [0, 1]) {
+        const inner = (s > 0) === (e === 1);
+        part((inner ? "inner" : "outer") + i, "arm", grp, pX(straddleX(s, e)), [cap(a0, ZS, a1, ZS, 15)],
+          [circ(a0, ZS, 4.2), circ(a1, ZS, 4.2), ...(inner ? [rect(yr, ZS, SLOT, 20 + C)] : [])], T, "wood",
+          { ...sec, name: `${nm} plate, ${inner ? "inner" : "outer"}`, note: inner ? `Has the slot for the ${nm.toLowerCase()} rung.` : "Each outer + inner pair sandwiches the section before it and the one after it." });
+      }
+      for (const s of [-1, 1]) for (const L of [0, 1])
+        part("spacer" + i, "arm", grp, pX(s * S / 2 - T + L * T), [cap(Pm - 15, ZS, Pm + 15, ZS, 15)], [], T, "wood2", { ...sec, name: `${nm} spacer layer`, note: "Glued between each pair of plates at the middle." });
+      part("rung" + i, "arm", grp, pY(yr + T / 2), [rect(0, ZS, 2 * ri, 30), rect(-(ri + T / 2), ZS, T, 20), rect(ri + T / 2, ZS, T, 20)], [], T, "wood2",
+        { ...sec, name: `${nm} rung`, note: `Ties the two ${nm.toLowerCase()}s together.` });
     }
-    for (const s of [-1, 1]) for (const L of [0, 1]) part("upperSpacer", "upper", "upper", pX(s * S / 2 - T + L * T), [cap(Pm - 15, ZS, Pm + 15, ZS, 15)], [], T, "wood2");
-    const ri = S / 2 - 2 * T - G;
-    part("upperRung", "upper", "upper", pY(yr + T / 2), [rect(0, ZS, 2 * ri, 30), rect(-(ri + T / 2), ZS, T, 20), rect(ri + T / 2, ZS, T, 20)], [], T, "wood2");
   }
   // ----- joint hardware -----
-  { const js = [[P1, S / 2 + T + G + 6, S / 2 - T - G - 6, "yoke", "lower"], [P2, S / 2 + 2 * T + G, S / 2 - 2 * T - G, "lower", "upper"], [P3, S / 2 + 2 * T + G, S / 2 - 2 * T - G, "upper", "upper"]];
-    for (const s of [-1, 1]) for (const [y, o, oi, gb, gr] of js) {
-      knob("knobM8", "jointHw", gb, [s * (o + 1.6), y, ZS], [s, 0, 0], 13.1, 8.4, 20);
-      bolt("jointHw", gb, [s * (oi - 1.6), y, ZS], [s, 0, 0], 40, 8, 13, 5.3);
-      washer("jointHw", gb, [s * oi, y, ZS], [-s, 0, 0], 16, 8.4, 1.6, "steel");
-      washer("jointHw", gb, [s * o, y, ZS], [s, 0, 0], 16, 8.4, 1.6, "steel");
-      washer("jointHw", gr, [s * (S / 2 + T), y, ZS], [s, 0, 0], 20, 8.4, 1, "rubber");
-      washer("jointHw", gr, [s * (S / 2 - T), y, ZS], [-s, 0, 0], 20, 8.4, 1, "rubber");
+  { const YOKE = [S / 2 + T + G + 6, S / 2 - T - G - 6], PLATE = [S / 2 + 2 * T + G, S / 2 - 2 * T - G];
+    for (let k = 0; k <= N; k++) {
+      // the outer (straddling) part at this joint: the yoke, an even section, or (odd N) the fins at the wrist
+      const [o, oi] = k === 0 ? YOKE : PLATE;
+      const gb = k === 0 ? "yoke" : "arm" + Math.max(k, 1);                 // bolt + knob ride with this part
+      const gr = k === N ? "arm" + N : "arm" + (k + 1);   // wrist hardware stays on the arm when the tray lifts off
+      for (const s of [-1, 1]) {
+        knob("knobM8", "jointHw", gb, [s * (o + 1.6), J[k], ZS], [s, 0, 0], 13.1, 8.4, 20);
+        bolt("jointHw", gb, [s * (oi - 1.6), J[k], ZS], [s, 0, 0], 40, 8, 13, 5.3);
+        washer("jointHw", gb, [s * oi, J[k], ZS], [-s, 0, 0], 16, 8.4, 1.6, "steel");
+        washer("jointHw", gb, [s * o, J[k], ZS], [s, 0, 0], 16, 8.4, 1.6, "steel");
+        washer("jointHw", gr, [s * (S / 2 + T), J[k], ZS], [s, 0, 0], 20, 8.4, 1, "rubber");
+        washer("jointHw", gr, [s * (S / 2 - T), J[k], ZS], [-s, 0, 0], 20, 8.4, 1, "rubber");
+      }
     }
   }
   // ----- tray -----
@@ -180,7 +200,10 @@ export function build(design, P) {
   const xa = W / 2 - 25, za = TZ - 16, yk = DL / 2 - 25;      // Design 2 hinge axis
   { const cuts = [];
     for (const s of [-1, 1]) {
-      for (const dy of [-25, 25]) cuts.push(rect(s * S / 2, -WB + dy, 2 * T + C, 30 + C));
+      for (const dy of [-25, 25]) {
+        if (finStraddle) for (const e of [0, 1]) cuts.push(rect(straddleX(s, e) + T / 2, -WB + dy, T + C, 30 + C));
+        else cuts.push(rect(s * S / 2, -WB + dy, 2 * T + C, 30 + C));
+      }
       for (const ry of rTabs) cuts.push(rect(s * xr, ry, SLOT, 30 + C));
       cuts.push(rect(s * 60, D / 2 - 10, 30 + C, SLOT));
       if (design === 1) for (const sy of [-1, 1]) cuts.push(rect(s * (W / 2 - 30), sy * 60, SLOT, 40 + C));
@@ -193,13 +216,13 @@ export function build(design, P) {
       const off = row % 2 ? px / 2 : 0, n = Math.floor((2 * vxLim) / px) + 2;
       for (let i = -n; i <= n; i++) {
         const x = i * px + off;
-        if (Math.abs(x) + flat / 2 <= vxLim && Math.abs(Math.abs(x) - S / 2) - flat / 2 >= T + 8) cuts.push(hexa(x, y, HR));
+        if (Math.abs(x) + flat / 2 <= vxLim && Math.abs(Math.abs(x) - S / 2) - flat / 2 >= (finStraddle ? 2 * T + G : T) + 8) cuts.push(hexa(x, y, HR));
       }
     }
     part("trayPlate", "tray", "tray", plane([0, TY, TZ], [0, 0, 1], [1, 0, 0]), [rr(0, 0, W, D, 10)], cuts, T, "wood");
   }
   for (const s of [-1, 1]) for (const L of [0, 1])
-    part("fin", "fin", "tray", pX(s * S / 2 - T + L * T),
+    part("fin", "fin", "tray", pX(finStraddle ? straddleX(s, L) : s * S / 2 - T + L * T),
       [rr(P3, ZS + (ZP - 20) / 2, FL, ZP + 20, 10), rect(P3 - 25, TZ + T / 2, 30, T), rect(P3 + 25, TZ + T / 2, 30, T)], [circ(P3, ZS, 4.2), rect(P3, ZS - 11, 8.4, 22)], T, "wood2");
   { const band = 5, sh = 0.5 * IN, GR = band + sh + 0.5 * IN, a0 = TY + lr0, a1 = TY + lr1;
     const adds = [rect((a0 + a1) / 2, GR / 2, a1 - a0, GR), ...rTabs.map((ry) => rect(TY + ry, -T / 2, 30, T))];
@@ -244,7 +267,7 @@ export function build(design, P) {
   } else {
     // ----- folding legs (built hanging straight down) -----
     const bdTop = 20, bdBot = 20, top = TZ - 26, LH = H - T - 26 - SOLE, bot = top - LH;
-    const finX0 = S / 2 - T, finX1 = S / 2 + T;             // fins, measured from the centre
+    const finX0 = finStraddle ? S / 2 - 2 * T - G : S / 2 - T, finX1 = finStraddle ? S / 2 + 2 * T + G : S / 2 + T;   // fins, from the centre
     const reach = xa - LH;                                  // where the folded leg ends (distance from centre)
     const finHit = reach < finX1 + 2;                       // folded leg crosses the fins
     const sb = Math.max(8, Math.min(15, DL / 2 - (-finY0) - 2));   // side bars: leave room for the fins in the window
@@ -321,12 +344,16 @@ export function bbox(mp) {
 export function laserParts(info) {
   const m = new Map();
   for (const p of info.parts) {
-    if (!p.tpl || CATALOG[p.tpl]?.kind !== "laser") continue;
-    if (!m.has(p.tpl)) m.set(p.tpl, { id: p.tpl, ...CATALOG[p.tpl], poly: p.poly, qty: 0 });
+    if (!p.tpl || (!p.meta && CATALOG[p.tpl]?.kind !== "laser")) continue;
+    if (!m.has(p.tpl)) m.set(p.tpl, { id: p.tpl, kind: "laser", ...(CATALOG[p.tpl] || {}), ...(p.meta || {}), poly: p.poly, qty: 0 });
     m.get(p.tpl).qty++;
   }
   return [...m.values()];
 }
-export function printParts(design) {
-  return Object.entries(CATALOG).filter(([, c]) => c.kind === "print" && (!c.d || c.d === design)).map(([id, c]) => ({ id, ...c }));
+export function printParts(design, N = 2) {
+  return Object.entries(CATALOG).filter(([, c]) => c.kind === "print" && (!c.d || c.d === design)).map(([id, c]) => {
+    // one more joint per extra section = 2 more M8 knobs
+    if (id === "knobM8" && N > 2) return { id, ...c, qty: c.qty + 2 * (N - 2), file: c.file, note: c.note.replace("on both arms", `on all ${N + 1} joints, both sides`) };
+    return { id, ...c };
+  });
 }

@@ -3,18 +3,20 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { buildRig, mat } from "./rig.js";
-import { bbox } from "./geom.js";
+import { bbox, secNames, lengths } from "./geom.js";
 
 const JOINTS = {
   sw:  { label: "Swivel",   min: -90, max: 90,  unit: "°" },
   sh:  { label: "Shoulder", min: -80, max: 10,  unit: "°" },
   el:  { label: "Elbow",    min: -60, max: 145, unit: "°" },
+  el2: { label: "Elbow 2",  min: -60, max: 145, unit: "°", n: 3 },
+  el3: { label: "Elbow 3",  min: -60, max: 145, unit: "°", n: 4 },
   wr:  { label: "Wrist",    min: -26, max: 100, unit: "°" },
   off: { label: "Tray on arm ⇄ mini desk", min: 0, max: 1, unit: "" },
   leg: { label: "Legs folded ⇄ down", min: 0, max: 1, unit: "", d2: true },
 };
 const WRIST_MIN = { 1: -26, 2: -20 };
-const HOME = { sw: 0, sh: -35, el: 35, wr: 0, off: 0, leg: 0 };
+const HOME = { sw: 0, sh: -35, el: 35, el2: 0, el3: 0, wr: 0, off: 0, leg: 0 };
 
 export function createViewer(root) {
   const canvasBox = root.querySelector(".v-canvas");
@@ -22,7 +24,7 @@ export function createViewer(root) {
   const playBtn = root.querySelector("[data-play]");
   const loading = root.querySelector(".v-loading");
   const state = { ...HOME };
-  let design = 1, rig = null, reachCm = 44;
+  let design = 1, rig = null, reachCm = 44, nSec = 2, lastN = 0;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -44,7 +46,7 @@ export function createViewer(root) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(260, 60, 90);
   controls.enableDamping = true;
-  controls.minDistance = 300; controls.maxDistance = 5000;
+  controls.minDistance = 300; controls.maxDistance = 30000;
   controls.maxPolarAngle = Math.PI * 0.52;
   controls.addEventListener("change", () => (dirty = true));
 
@@ -60,27 +62,27 @@ export function createViewer(root) {
 
   // ---------- live labels ----------
   const mkLabel = (cls) => { const d = document.createElement("div"); d.className = "v-lbl " + cls; const o = new CSS2DObject(d); scene.add(o); return o; };
-  const L = { lower: mkLabel("arm"), upper: mkLabel("arm"), tray: mkLabel("tray"), desk: mkLabel("desk") };
+  const L = { arm: [1, 2, 3, 4].map(() => mkLabel("arm")), tray: mkLabel("tray"), desk: mkLabel("desk") };
   const V = new THREE.Vector3();
   function placeLabels() {
     if (!rig || !P) return;
     const i = rig.info, S2 = 55 + 55;
-    L.lower.position.copy(rig.shoulder.localToWorld(V.set(-S2, P.L1 / 2, 0)));
-    L.upper.position.copy(rig.elbow.localToWorld(V.set(S2, P.L2 / 2, 0)));
+    const Ls = lengths(P);
+    L.arm.forEach((l, k) => { l.visible = k < rig.joints.length; if (l.visible) l.position.copy(rig.joints[k].localToWorld(V.set(k % 2 ? S2 : -S2, Ls[k] / 2, 0))); });
     L.tray.position.copy(V.set(0, i.TY + P.D / 2 + 30, i.TZ + 40).applyMatrix4(rig.trayNode.matrixWorld));
     if (design === 1) L.desk.position.copy(rig.baseNode.localToWorld(V.set(P.W / 2 + 10, i.TY + P.D / 2 - 15, P.H / 2)));
     else L.desk.position.copy(V.set(P.W / 2 + 15, i.TY + P.D / 2 - 15, i.TZ + P.T - P.H / 2).applyMatrix4(rig.trayNode.matrixWorld));
     L.desk.visible = design === 1 || (state.off > 0.97 && state.leg > 0.97);
   }
   function labelText() {
-    L.lower.element.innerHTML = `Lower arm <b>${fmt(P.L1)}</b>`;
-    L.upper.element.innerHTML = `Upper arm <b>${fmt(P.L2)}</b>`;
+    const nm = secNames(P.N || 2), Ls = lengths(P);
+    L.arm.forEach((l, k) => { if (k < Ls.length) l.element.innerHTML = `${nm[k]} <b>${fmt(Ls[k])}</b>`; });
     L.tray.element.innerHTML = `Tray <b>${fmt(P.W)} × ${fmt(P.D)}</b>`;
     L.desk.element.innerHTML = `Desk height <b>${fmt(P.H)}</b>`;
   }
-  const PULSE_OF = { L1: ["lower"], L2: ["upper"], W: ["tray"], D: ["tray"], H: ["desk"] };
+  const PULSE_OF = { L1: () => [L.arm[0]], L2: () => [L.arm[1]], L3: () => [L.arm[2]], L4: () => [L.arm[3]], N: () => L.arm, W: () => [L.tray], D: () => [L.tray], H: () => [L.desk] };
   function pulse(keys) {
-    for (const k of keys) for (const n of PULSE_OF[k] || []) { const e = L[n].element; e.classList.remove("pulse"); void e.offsetWidth; e.classList.add("pulse"); }
+    for (const k of keys) for (const o of PULSE_OF[k]?.() || []) { const e = o.element; e.classList.remove("pulse"); void e.offsetWidth; e.classList.add("pulse"); }
   }
 
   // ---------- change notes ----------
@@ -123,7 +125,16 @@ export function createViewer(root) {
     rig.baseNode.visible = design === 1;
     const depth = Math.max(320, P.D + 50), x0 = -P.W / 2 - 250, x1 = deskX + P.W / 2 + 120;
     board.scale.set(x1 - x0, depth, P.B); board.position.set((x0 + x1) / 2, -depth / 2, -P.B / 2);
-    reachCm = Math.round((P.L1 + P.L2) / 10);
+    reachCm = Math.round(lengths(P).reduce((a, b) => a + b, 0) / 10);
+    nSec = info.N;
+    root.classList.toggle("n3", nSec >= 3); root.classList.toggle("n4", nSec >= 4);
+    // re-aim the camera when the number of sections changes
+    if (lastN && lastN !== nSec) {
+      const reach = reachCm * 10, k = Math.max(1, (reach + 450) / 890);
+      controls.target.set(260, Math.max(60, reach / 2 - 160), 90);
+      camera.position.copy(controls.target).add(new THREE.Vector3(790, 1090, 670).multiplyScalar(k * fitK));
+    }
+    lastN = nSec;
     root.classList.toggle("is-d2", design === 2);
     loading.hidden = true;
     clampState(); apply();
@@ -137,8 +148,8 @@ export function createViewer(root) {
     prevSig = sig; prevDesign = design;
     labelText();
     if (edited) { toast(`<b>${edited.name}</b> → ${edited.val}`, "edit", "edit"); pulse([edited.k]); }
-    for (const n of notes) toast(`<b>Auto-fix:</b> ${n}`, "fix");
-    if (notes.length) pulse(["L1", "L2", "W", "D", "H"].filter((k) => notes.some((n) => n.includes(k === "L1" ? "Lower arm" : k === "L2" ? "Upper arm" : k === "W" ? "Tray width" : k === "D" ? "Tray depth" : "Mini desk height"))));
+    if (notes.length) toast(`<b>Auto-fix:</b> ${notes.length > 1 ? "<br>" : ""}${notes.join("<br>")}`, "fix");
+    if (notes.length) pulse(notes.some((n) => n.startsWith("Arm sections")) ? ["N"] : ["L1", "L2", "L3", "L4", "W", "D", "H"].filter((k) => notes.some((n) => n.includes(k === "W" ? "Tray width" : k === "D" ? "Tray depth" : k === "H" ? "Mini desk height" : secNames(P.N || 2)[+k[1] - 1] || "~"))));
   }
   function setStatus(st) {
     statusEl.innerHTML = `<span>Reach <b>${st.reach}</b></span><span>Desk <b>${st.desk}</b></span><span>Holds <b>${st.sf.toFixed(1)}×</b> the load</span><a href="#precautions" class="v-chip ${st.level}">${st.sum}</a>`;
@@ -150,6 +161,8 @@ export function createViewer(root) {
     JOINTS.wr.min = WRIST_MIN[design];
     for (const [k, j] of Object.entries(JOINTS)) state[k] = Math.min(j.max, Math.max(j.min, state[k]));
     if (design === 1) state.leg = 0;
+    if (nSec < 3) state.el2 = 0;
+    if (nSec < 4) state.el3 = 0;
   }
   let dirty = true;
   function apply() { if (rig) rig.setPose(state); syncSliders(); dirty = true; }
@@ -165,7 +178,7 @@ export function createViewer(root) {
   const sliders = {};
   for (const [k, j] of Object.entries(JOINTS)) {
     const row = document.createElement("label");
-    row.className = "v-row" + (j.d2 ? " d2only" : "");
+    row.className = "v-row" + (j.d2 ? " d2only" : "") + (j.n ? ` n${j.n}only` : "");
     const frac = j.max === 1;
     row.innerHTML = `<span>${j.label}</span><input type="range" min="${j.min}" max="${j.max}" step="${frac ? 0.01 : 1}"><output></output>`;
     const input = row.querySelector("input"), out = row.querySelector("output");
@@ -181,7 +194,7 @@ export function createViewer(root) {
   }
 
   // ---------- drag a part to move its joint ----------
-  const JOINT_OF = { yoke: "sw", lower: "sh", upper: "el", tray: "wr", legL: "leg", legR: "leg" };
+  const JOINT_OF = { yoke: "sw", arm1: "sh", arm2: "el", arm3: "el2", arm4: "el3", tray: "wr", legL: "leg", legR: "leg" };
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   let drag = null;
   const pick = (e) => {

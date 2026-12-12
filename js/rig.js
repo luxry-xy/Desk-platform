@@ -30,21 +30,24 @@ export function extrude(poly, depth, plane) {
 
 // Builds every part as a mesh, grouped under pivots. Returns the rig with a setPose(state) function.
 export function buildRig(info, { cradle = false } = {}) {
-  const { ZS, P1, P2, P3, TY, TZ } = info;
+  const { ZS, P3, TY, TZ, J, N } = info;
   const root = new THREE.Group();
   const pivot = (parent, parentWorld, world) => { const p = new THREE.Group(); p.position.copy(world).sub(parentWorld); p.userData.world = world.clone(); parent.add(p); return p; };
   const O = new THREE.Vector3();
   const swivel = pivot(root, O, new THREE.Vector3(0, 50, 25));
-  const shoulder = pivot(swivel, swivel.userData.world, new THREE.Vector3(0, P1, ZS));
-  const elbow = pivot(shoulder, shoulder.userData.world, new THREE.Vector3(0, P2, ZS));
-  const wrist = pivot(elbow, elbow.userData.world, new THREE.Vector3(0, P3, ZS));
+  // one pivot per joint: shoulder, elbow(s), then the wrist
+  const joints = [];
+  let parent = swivel;
+  for (let k = 0; k < N; k++) { const p = pivot(parent, parent.userData.world, new THREE.Vector3(0, J[k], ZS)); joints.push(p); parent = p; }
+  const wrist = pivot(parent, parent.userData.world, new THREE.Vector3(0, J[N], ZS));
+  const shoulder = joints[0], elbow = joints[1];
   const trayNode = new THREE.Group(); trayNode.matrixAutoUpdate = false; root.add(trayNode);
   const legL = info.design === 2 ? pivot(trayNode, O, new THREE.Vector3(-info.xa, TY, info.za)) : null;
   const legR = info.design === 2 ? pivot(trayNode, O, new THREE.Vector3(info.xa, TY, info.za)) : null;
   const baseNode = new THREE.Group(); root.add(baseNode);
   const fixed = new THREE.Group(); root.add(fixed);
   const cradleNode = new THREE.Group(); root.add(cradleNode); cradleNode.visible = cradle;
-  const holders = { clamp: fixed, yoke: swivel, lower: shoulder, upper: elbow, tray: trayNode, legL, legR, base: baseNode, cradle: cradleNode };
+  const holders = { clamp: fixed, yoke: swivel, ...Object.fromEntries(joints.map((j, i) => ["arm" + (i + 1), j])), tray: trayNode, legL, legR, base: baseNode, cradle: cradleNode };
   const meshes = [];
   for (const p of info.parts) {
     const h = holders[p.group]; if (!h) continue;
@@ -55,14 +58,15 @@ export function buildRig(info, { cradle = false } = {}) {
     m.userData = { group: p.group, tag: p.tag, color: p.color, tpl: p.tpl };
     h.add(m); meshes.push(m);
   }
-  const rig = { root, swivel, shoulder, elbow, wrist, trayNode, legL, legR, baseNode, cradleNode, meshes, info, desk: new THREE.Vector3(), deskLift: 0 };
+  const rig = { root, swivel, shoulder, elbow, joints, wrist, trayNode, legL, legR, baseNode, cradleNode, meshes, info, desk: new THREE.Vector3(), deskLift: 0 };
   rig.setDesk = (x, y) => { rig.desk.set(x, y, 0); baseNode.position.set(x, y - TY, 0); rig.deskLift = info.design === 1 ? info.baseTop - TZ : -info.legFoot; };
   const D2R = Math.PI / 180, ease = (t) => t * t * (3 - 2 * t);
   const mA = new THREE.Matrix4(), tmp = new THREE.Matrix4(), pA = new THREE.Vector3(), pB = new THREE.Vector3(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), sc = new THREE.Vector3();
   rig.setPose = (s) => {
     swivel.rotation.z = s.sw * D2R;
-    shoulder.rotation.x = -s.sh * D2R;      // CAD convention: a positive angle moves the child down
-    elbow.rotation.x = -s.el * D2R;
+    // CAD convention: a positive angle moves the child down
+    const ang = [s.sh, s.el, s.el2 || 0, s.el3 || 0];
+    joints.forEach((j, k) => (j.rotation.x = -ang[k] * D2R));
     wrist.rotation.x = -s.wr * D2R;
     root.updateMatrixWorld(true);
     const o = s.off || 0;
