@@ -41,7 +41,7 @@ function renderSizes() {
         <label class="toggle" title="When a size causes a problem, other sizes change to fix it"><input type="checkbox" data-auto ${autoFix ? "checked" : ""}> Auto-fix problems</label>
         <button class="btn" data-reset-sizes>${compact ? "Reset" : "Back to original sizes"}</button>
       </div>` + FIELDS.map(([g, fs]) => `<fieldset><legend>${g}</legend>${fs.map(([k, label, hint]) => `
-      <label class="sz" data-k="${k}"><span class="sz-l">${label}${hint && !compact ? `<small>${hint}</small>` : ""}</span>
+      <label class="sz" data-k="${k}"><span class="sz-l" title="${hint}">${label}${hint && !compact ? `<small>${hint}</small>` : ""}</span>
         <input type="range" min="${toU(k, LIMITS[k][0])}" max="${toU(k, LIMITS[k][1])}" step="${stepOf(k)}" value="${toU(k, P[k])}">
         <span class="sz-n"><input type="number" inputmode="decimal" min="${toU(k, LIMITS[k][0])}" max="${toU(k, LIMITS[k][1])}" step="${stepOf(k)}" value="${fmtU(k, P[k])}"><i>${uLabel(k)}</i></span></label>`).join("")}</fieldset>`).join("");
     host.querySelectorAll(".sz").forEach((row) => {

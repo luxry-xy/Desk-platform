@@ -8,7 +8,7 @@ function steps(d) {
   const tray = ["tray", "fin", "rails", "bumper"];
   const s = [
     { t: "Test fit", show: ["tray", "fin"], hi: ["fin"], pose: { ...ARM, leg: 1 },
-      x: "Cut one tray fin layer and the tray plate first. Push a fin tab into its tray slot: it should be snug, not loose. If it's loose or won't go in, change the plywood thickness in <b>Sizes</b> to what you measured and download fresh files." },
+      x: "Cut one tray fin layer and the tray plate first. Push a fin tab into its tray slot: it should be snug, not loose. If it's loose or won't go in, change the plywood thickness in <b>Change sizes</b> (under the 3D model) to what you measured and download fresh files." },
     { t: "Glue the clamp", show: ["clamp"], hi: ["clamp"],
       x: "Stack the layers: outer, outer, inner, inner, outer, outer. Drop the M6 nut into its pocket in the inner layers first, and line the inner pieces up with the outer edges. Clamp overnight." },
     { t: "Glue the arms", show: ["lower", "upper"], hi: ["lower", "upper"],

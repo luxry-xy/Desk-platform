@@ -147,8 +147,8 @@
   .sz-n { display: flex; align-items: center; gap: 4px; }
   .sz-n input { width: 72px; font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
   .sz-n i { font-style: normal; font-size: 12px; color: var(--muted); }
-  .checks-card { position: sticky; top: 64px; }
-  #checks { list-style: none; margin: 10px 0 0; padding: 0; }
+  #checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  #checks .ck.fixed { grid-column: 1 / -1; }
   .ck { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
   .ck b { display: block; }
   .ck span { color: var(--muted); }
@@ -183,11 +183,11 @@
   .a-dots button[aria-current="step"] { background: var(--tpu); width: 26px; border-radius: 6px; }
   .a-legend { font-size: 12px; color: var(--muted); }
   .safety { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .safety .card h3 { display: flex; gap: 8px; align-items: center; }
-  .verdict { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; background: #d99a00; }
+  .safety .card h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .verdict { white-space: nowrap; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; background: #d99a00; }
   .verdict.no { background: var(--tpu); } .verdict.yes { background: #2f8f4e; }
   body:not(.is-d2) .d2only { display: none; }
-  @media (max-width: 820px) { .sizes, .guide, .safety { grid-template-columns: 1fr; } .checks-card { position: static; } .a-canvas { min-height: 300px; } .sz { grid-template-columns: 1fr 104px; } .sz input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
+  @media (max-width: 820px) { .sizes, .guide, .safety, #checks { grid-template-columns: 1fr; } .a-canvas { min-height: 300px; } .sz { grid-template-columns: 1fr 104px; } .sz input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","fflate":"https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"}}</script>
@@ -198,7 +198,7 @@
 <header class="hero wrap">
   <div class="eyebrow">Build guide · Laser cut + 3D print · Every size adjustable</div>
   <h1>Laptop Arm + Mini Desk</h1>
-  <p class="lead">One tray, two modes. <b>Arm mode:</b> a twin friction arm clamps to a shelf board and holds the laptop in the air; loosen a knob, move it, tighten it. <b>Desk mode:</b> lift the tray off for a mini desk. <b>Design 1</b> drops the tray onto a separate base, <b>Design 2</b> has legs built into the tray that fold flat underneath. Change the sizes below and every file updates to match.</p>
+  <p class="lead">One tray, two modes. <b>Arm mode:</b> a twin friction arm clamps to a shelf board and holds the laptop in the air; loosen a knob, move it, tighten it. <b>Desk mode:</b> lift the tray off for a mini desk. <b>Design 1</b> drops the tray onto a separate base, <b>Design 2</b> has legs built into the tray that fold flat underneath. Change the sizes right under the 3D model and every file updates to match.</p>
   <div class="stats" id="stats"></div>
 
   <div id="viewer" class="viewer">
@@ -231,27 +231,76 @@
 
 <nav class="toc"><div class="wrap">
   <a href="#viewer">3D</a>
-  <a href="#sizes">Sizes</a>
+  <a href="#precautions">Precautions</a>
   <a href="#designs">Designs</a>
   <a href="#parts">Parts &amp; files</a>
   <a href="#settings">Print settings</a>
   <a href="#hardware">Hardware</a>
   <a href="#assembly">Assembly</a>
   <a href="#modes">Modes</a>
-  <a href="#safety">Precautions</a>
 </div></nav>
 
 <main class="wrap">
 
-<section id="sizes">
-  <h2>Sizes</h2>
-  <p class="sub">Drag or type. The 3D model, the precautions, the parts list and every download update as you go (you can also change sizes right under the 3D model). With <b>Auto-fix problems</b> on, if a size causes a problem, the other sizes adjust to fix it and the 3D model tells you what changed. Your sizes are saved in this browser.</p>
-  <div class="sizes">
-    <div class="card"><div class="size-fields"></div></div>
-    <div class="card checks-card">
-      <div class="sizes-head"><h3 style="margin:0">Precautions for these sizes</h3><span class="ck-summary"></span></div>
-      <ul id="checks"></ul>
-      <p class="pnote" style="margin-top:10px">Load numbers are rough estimates for hand-tight knobs and rubber washers. Always test with something light first.</p>
+<section id="precautions">
+  <h2>Precautions</h2>
+  <p class="sub">These update live as you change sizes in the <b>Change sizes</b> tab under the 3D model. With auto-fix on, anything listed as a problem gets fixed for you, and what changed shows up here.</p>
+  <div class="card checks-card">
+    <div class="sizes-head"><h3 style="margin:0">For your sizes</h3><span class="ck-summary"></span></div>
+    <ul id="checks"></ul>
+    <p class="pnote" style="margin-top:10px">Load numbers are rough estimates for hand-tight knobs and rubber washers. Always test with something light first.</p>
+  </div>
+  <h3 style="margin:26px 0 10px">For every build</h3>
+  <div class="safety">
+    <div class="card">
+      <h3>More than two arms side by side? <span class="verdict">Possible, not worth it</span></h3>
+      <ul>
+        <li>A third arm would have to sit in the middle, right where the rungs and the tray fins are. Those would all need redesigning.</li>
+        <li>Every arm has to line up perfectly on the same bolt line. Three or four arms usually bind: one joint ends up doing the work while the others rub.</li>
+        <li>It adds about 50% more holding power, but also more weight, more knobs, and more to loosen every time you move it.</li>
+        <li>Better options: shorten the arm, keep it more upright, or add a second rubber washer at each joint.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>More than two arm sections? <span class="verdict no">Not recommended</span></h3>
+      <ul>
+        <li>A third section adds a third joint that can sag, and the reach grows, so the shoulder has to hold even more.</li>
+        <li>Keeping the tray level gets harder: every move needs two or three joints adjusted.</li>
+        <li>If you need more reach, make the two sections longer here and watch the shoulder check. That's simpler and stiffer.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Longer arms <span class="verdict">Check the numbers</span></h3>
+      <ul>
+        <li>Every extra 10 cm of reach adds roughly a fifth more load on the shoulder with a typical laptop.</li>
+        <li>Long, thin plywood arms bounce when you type. Baltic birch is much stiffer than cheap ply.</li>
+        <li>Long parts may not fit your laser bed; the checks above will tell you (and auto-fix will shorten them).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>The shelf and the clamp <span class="verdict">Always</span></h3>
+      <ul>
+        <li>The arm levers on the shelf. A shelf resting loose on pins can tip. Screw it down, or clamp to a solid desk edge.</li>
+        <li>Clamp to the middle of a shelf span, not the overhanging end.</li>
+        <li>Re-snug the clamp knob after the first day; wood settles.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Using it <span class="verdict yes">Good habits</span></h3>
+      <ul>
+        <li>Built for one laptop. Don't lean on the tray or use it as a shelf for heavy things.</li>
+        <li>Hold the tray when you loosen a knob so it can't drop.</li>
+        <li>Mind your fingers at the elbow when folding: it closes like scissors.</li>
+        <li>Leave the vents uncovered so the laptop can breathe.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Materials <span class="verdict yes">Good habits</span></h3>
+      <ul>
+        <li>PETG for knobs and the yoke. PLA can creep under load and get soft in a hot room.</li>
+        <li>Measure your plywood and enter it in <b>Change sizes</b> before cutting.</li>
+        <li>Rubber or cork washers at every joint. Bare wood on wood barely holds.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -294,7 +343,7 @@
     <div class="pcard-top"><h3><span class="tag pla">3D print</span> STL, already sitting flat</h3><button class="btn primary" data-zip="print">All print files (.zip)</button></div>
     <div class="tablewrap"><table><thead><tr><th>Qty</th><th>Part</th><th>Filament</th><th>Size</th><th></th></tr></thead><tbody id="print-rows"></tbody></table></div>
   </div>
-  <p class="note"><b>Cut one test piece first.</b> Cut a tray fin layer and check its tab fits the tray slot before cutting everything. If it's loose or tight, set your measured plywood thickness in <a href="#sizes">Sizes</a> and download again.</p>
+  <p class="note"><b>Cut one test piece first.</b> Cut a tray fin layer and check its tab fits the tray slot before cutting everything. If it's loose or tight, set your measured plywood thickness in <a href="#viewer">Change sizes</a> and download again.</p>
   <h3 style="margin:26px 0 10px">Into LightBurn in 4 steps</h3>
   <ol class="steps">
     <li><b>Open it.</b> Drag the .svg onto LightBurn (or <i>File → Import</i>). It lands at real size because the file is in millimetres.</li>
@@ -302,7 +351,7 @@
     <li><b>Set cut settings for 1/4″ plywood.</b> Start from your laser's plywood preset (e.g. a 40 W CO2 is often around 8–10 mm/s at 70–80%, 1–2 passes) and adjust after a test.</li>
     <li><b>Test, then cut.</b> Cut one small part first and check it fits. Then run the full sheet.</li>
   </ol>
-  <p class="note">The sheet layouts already fit the laser bed size you entered in <b>Sizes</b>.</p>
+  <p class="note">The sheet layouts already fit the laser bed size you entered in <b>Change sizes</b>.</p>
 </section>
 
 <section id="settings">
@@ -411,62 +460,7 @@
   </div>
 </section>
 
-<section id="safety">
-  <h2>Precautions</h2>
-  <p class="sub">The live checks in <a href="#sizes">Sizes</a> cover your exact numbers. These apply to every build.</p>
-  <div class="safety">
-    <div class="card">
-      <h3>More than two arms side by side? <span class="verdict">Possible, not worth it</span></h3>
-      <ul>
-        <li>A third arm would have to sit in the middle, right where the rungs and the tray fins are. Those would all need redesigning.</li>
-        <li>Every arm has to line up perfectly on the same bolt line. Three or four arms usually bind: one joint ends up doing the work while the others rub.</li>
-        <li>It adds about 50% more holding power, but also more weight, more knobs, and more to loosen every time you move it.</li>
-        <li>Better options: shorten the arm, keep it more upright, or add a second rubber washer at each joint.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>More than two arm sections? <span class="verdict no">Not recommended</span></h3>
-      <ul>
-        <li>A third section adds a third joint that can sag, and the reach grows, so the shoulder has to hold even more.</li>
-        <li>Keeping the tray level gets harder: every move needs two or three joints adjusted.</li>
-        <li>If you need more reach, make the two sections longer here and watch the shoulder check. That's simpler and stiffer.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Longer arms <span class="verdict">Check the numbers</span></h3>
-      <ul>
-        <li>Every extra 10 cm of reach adds roughly a fifth more load on the shoulder with a typical laptop.</li>
-        <li>Long, thin plywood arms bounce when you type. Baltic birch is much stiffer than cheap ply.</li>
-        <li>Long parts may not fit your laser bed; the Sizes check will tell you.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>The shelf and the clamp <span class="verdict">Always</span></h3>
-      <ul>
-        <li>The arm levers on the shelf. A shelf resting loose on pins can tip. Screw it down, or clamp to a solid desk edge.</li>
-        <li>Clamp to the middle of a shelf span, not the overhanging end.</li>
-        <li>Re-snug the clamp knob after the first day; wood settles.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Using it <span class="verdict yes">Good habits</span></h3>
-      <ul>
-        <li>Built for one laptop. Don't lean on the tray or use it as a shelf for heavy things.</li>
-        <li>Hold the tray when you loosen a knob so it can't drop.</li>
-        <li>Mind your fingers at the elbow when folding: it closes like scissors.</li>
-        <li>Leave the vents uncovered so the laptop can breathe.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Materials <span class="verdict yes">Good habits</span></h3>
-      <ul>
-        <li>PETG for knobs and the yoke. PLA can creep under load and get soft in a hot room.</li>
-        <li>Measure your plywood and enter it in Sizes before cutting.</li>
-        <li>Rubber or cork washers at every joint. Bare wood on wood barely holds.</li>
-      </ul>
-    </div>
-  </div>
-</section>
+
 
 </main>
 

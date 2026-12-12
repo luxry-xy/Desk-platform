@@ -141,7 +141,7 @@ export function createViewer(root) {
     if (notes.length) pulse(["L1", "L2", "W", "D", "H"].filter((k) => notes.some((n) => n.includes(k === "L1" ? "Lower arm" : k === "L2" ? "Upper arm" : k === "W" ? "Tray width" : k === "D" ? "Tray depth" : "Mini desk height"))));
   }
   function setStatus(st) {
-    statusEl.innerHTML = `<span>Reach <b>${st.reach}</b></span><span>Desk <b>${st.desk}</b></span><span>Holds <b>${st.sf.toFixed(1)}×</b> the load</span><a href="#sizes" class="v-chip ${st.level}">${st.sum}</a>`;
+    statusEl.innerHTML = `<span>Reach <b>${st.reach}</b></span><span>Desk <b>${st.desk}</b></span><span>Holds <b>${st.sf.toFixed(1)}×</b> the load</span><a href="#precautions" class="v-chip ${st.level}">${st.sum}</a>`;
   }
   function setUnits(f) { fmt = f; if (P) labelText(); dirty = true; }
 
